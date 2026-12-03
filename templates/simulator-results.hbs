@@ -1,0 +1,41 @@
+<div class="noite-karmic-sim-results">
+  <p class="noite-karmic-sim-head">{{head}} · {{boons}}</p>
+
+  <h4>{{localize "NOITE_KARMIC.Simulator.FirstTitle"}}</h4>
+  <div class="noite-karmic-chart">
+    {{#each bars}}
+    <div class="noite-karmic-bar {{cls}}" data-tooltip="{{tooltip}}">
+      <span class="noite-karmic-bar-fill" style="height: {{height}}%"></span>
+    </div>
+    {{/each}}
+  </div>
+  <div class="noite-karmic-axis">
+    {{#each bars}}<span class="{{cls}}">{{face}}</span>{{/each}}
+  </div>
+  <div class="noite-karmic-cells">
+    {{#each first}}
+    <div class="noite-karmic-cell {{cls}}"><span>{{localize label}}</span><strong>{{value}}</strong></div>
+    {{/each}}
+  </div>
+
+  <h4>{{localize "NOITE_KARMIC.Simulator.HiddenTitle"}}</h4>
+  <div class="noite-karmic-cells">
+    {{#each hidden}}
+    <div class="noite-karmic-cell {{cls}}"><span>{{localize label}}</span><strong>{{value}}</strong></div>
+    {{/each}}
+  </div>
+
+  <h4>{{localize "NOITE_KARMIC.Simulator.DcTitle"}}</h4>
+  <div class="noite-karmic-cells">
+    {{#each dcs}}
+    <div class="noite-karmic-cell {{cls}}"><span>{{localize "NOITE_KARMIC.Simulator.Dc" dc=target}}</span><strong>{{value}}</strong></div>
+    {{/each}}
+  </div>
+
+  <h4>{{localize "NOITE_KARMIC.Simulator.LevelsTitle"}}</h4>
+  <div class="noite-karmic-cells noite-karmic-levels">
+    {{#each levels}}
+    <div class="noite-karmic-cell {{cls}}"><span>{{localize label}}</span><strong>{{value}}</strong></div>
+    {{/each}}
+  </div>
+</div>

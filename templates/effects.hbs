@@ -1,0 +1,53 @@
+<div class="noite-karmic-effects-body">
+  <p class="hint">{{localize intro}}</p>
+  {{#each effects}}
+  <fieldset class="noite-karmic-effect" data-level="{{level}}">
+    <legend>{{localize label}}</legend>
+    <p class="hint">{{localize hint}}</p>
+    <div class="form-group noite-karmic-sound" data-level="{{level}}">
+      <label for="{{id}}-sound">{{localize "NOITE_KARMIC.Effects.Sound"}}</label>
+      <div class="form-fields">
+        <file-picker id="{{id}}-sound" name="efeitos.{{level}}.som" type="audio" value="{{sound}}" {{#unless @root.editable}}disabled{{/unless}}></file-picker>
+        <button type="button" class="icon fa-solid fa-play" data-action="testSound" data-level="{{level}}"
+                data-tooltip="NOITE_KARMIC.Effects.TestSound" aria-label="{{localize "NOITE_KARMIC.Effects.TestSound"}}"></button>
+      </div>
+      <p class="hint noite-karmic-note">{{soundNote}}</p>
+    </div>
+    <div class="form-group noite-karmic-macro" data-level="{{level}}">
+      <label for="{{id}}-macro">{{localize "NOITE_KARMIC.Effects.Macro"}}</label>
+      <div class="form-fields">
+        <input type="text" id="{{id}}-macro" name="efeitos.{{level}}.macro" value="{{macro}}"
+               placeholder="{{localize "NOITE_KARMIC.Effects.MacroPlaceholder"}}" {{#unless @root.editable}}disabled{{/unless}}>
+        <button type="button" class="icon fa-solid fa-play" data-action="testMacro" data-level="{{level}}"
+                data-tooltip="NOITE_KARMIC.Effects.TestMacro" aria-label="{{localize "NOITE_KARMIC.Effects.TestMacro"}}"></button>
+        <button type="button" class="icon fa-solid fa-xmark" data-action="clearMacro" data-level="{{level}}" {{#unless @root.editable}}disabled{{/unless}}
+                data-tooltip="NOITE_KARMIC.Effects.ClearMacro" aria-label="{{localize "NOITE_KARMIC.Effects.ClearMacro"}}"></button>
+      </div>
+      <p class="hint noite-karmic-note">{{macroNote}}</p>
+    </div>
+  </fieldset>
+  {{/each}}
+  {{#unless actorMode}}
+  <fieldset>
+    <legend>{{localize "NOITE_KARMIC.Effects.Playback"}}</legend>
+    <div class="form-group">
+      <label for="{{idPrefix}}-volume">{{localize "NOITE_KARMIC.Effects.Volume"}}</label>
+      <div class="form-fields">
+        <range-picker id="{{idPrefix}}-volume" name="volume" value="{{volume}}" min="0" max="1" step="0.05"></range-picker>
+        <button type="button" class="icon fa-solid fa-stop" data-action="stop"
+                data-tooltip="NOITE_KARMIC.Effects.Stop" aria-label="{{localize "NOITE_KARMIC.Effects.Stop"}}"></button>
+      </div>
+      <p class="hint">{{localize "NOITE_KARMIC.Effects.VolumeHint"}}</p>
+    </div>
+    <div class="form-group">
+      <label for="{{idPrefix}}-lead">{{localize "NOITE_KARMIC.Effects.Lead"}}</label>
+      <div class="form-fields">
+        <input type="number" id="{{idPrefix}}-lead" name="lead" value="{{lead}}" min="0" max="10000" step="50" {{#unless isGM}}disabled{{/unless}}>
+      </div>
+      <p class="hint">{{localize "NOITE_KARMIC.Effects.LeadHint"}}</p>
+    </div>
+  </fieldset>
+  {{else}}
+  <p class="hint">{{localize "NOITE_KARMIC.Effects.ActorPlayback"}}</p>
+  {{/unless}}
+</div>

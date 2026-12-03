@@ -1,0 +1,394 @@
+{
+  "NOITE_KARMIC": {
+    "Settings": {
+      "Enabled": {
+        "Name": "Usar o Noite Karmic",
+        "Hint": "Atributo e proficiência saem da fórmula: o nível, com a proficiência da rolagem, molda o primeiro dado, e o atributo, o dado escondido (yang e yin). Os outros bônus continuam somando como no dnd5e."
+      },
+      "Ladder": {
+        "Name": "Mostrar a escada da Sorte",
+        "Hint": "Com alvo conhecido (CD, ou CA de um único alvo), o selo mostra Sim e · Sim, mas · Não, mas · Não e. Segue a visibilidade de CD do dnd5e."
+      },
+      "BoonLimit": {
+        "Name": "Máximo de vantagens e desvantagens",
+        "Hint": "Quantas vantagens, e quantas desvantagens, uma rolagem pode ter, cada lado contado antes de se anularem. Shadow of the Demon Lord não tem teto: só o maior d6 conta, então dados a mais quase não mudam nada (média do maior com 1, 3 e 6 dados: 3,5 · 4,96 · 5,56). Vale para o seletor, as condições e o simulador."
+      },
+      "BoonsEverywhere": {
+        "Name": "Vantagem e desvantagem em d6 em toda rolagem d20",
+        "Hint": "Ligado, toda vantagem e toda desvantagem de um teste de d20 vira d6 (as regras de Shadow of the Demon Lord), também nas rolagens sem o primeiro dado do Noite: tipos no d20 do D&D (iniciativa e concentração, por padrão), só o dado escondido, ataques com bônus fixo e o teste contra a morte. Desligado, essas rolagens voltam a rolar o segundo d20 do dnd5e."
+      },
+      "BoonStatuses": {
+        "Name": "Condições Vantagem e Desvantagem",
+        "Hint": "Põe no HUD do token as condições Vantagem e Desvantagem. Cada uma vale o número do contador (Status Icon Counters; sem contador, 1) em toda rolagem com vantagens em d6. Uma condição de id vantagem ou desvantagem criada em outro módulo, como o Custom D&D 5e, conta do mesmo jeito. Recarrega o mundo."
+      },
+      "Tooltip": {
+        "Name": "Detalhes no tooltip da rolagem",
+        "Hint": "Ao expandir a rolagem, mostra o atributo, o nível que entrou no primeiro dado, as vantagens e os outros modificadores."
+      },
+      "RollsMenu": {
+        "Name": "Rolagens",
+        "Label": "Escolher rolagens",
+        "Hint": "Quais rolagens d20 usam os dados do Noite e de que jeito, tipo por tipo, e quais atores."
+      },
+      "EffectsMenu": {
+        "Name": "Efeitos dos resultados",
+        "Label": "Configurar efeitos dos resultados",
+        "Hint": "Um som e uma macro para cada efeito (menor e maior, do 20 e do 1): o som toca pouco antes de o dado parar e a macro roda quando ele para. Cada ator pode ter os seus, pelo menu da ficha."
+      },
+      "SimulatorMenu": {
+        "Name": "Simulador de chances",
+        "Label": "Simular",
+        "Hint": "Abre uma janela para pôr o valor do atributo, o nível, a proficiência, as vantagens e as desvantagens e ver as chances: o primeiro dado, yin e yang, as CDs e cada resultado."
+      },
+      "FirstDieMenu": {
+        "Name": "Primeiro dado (nível)",
+        "Label": "Configurar",
+        "Hint": "Variáveis que montam o primeiro dado: o que soma ao nível, a média, a largura da curva, o 20, o 1 e o dado sem proficiência, com o gráfico."
+      },
+      "HiddenDieMenu": {
+        "Name": "Dado escondido (atributo)",
+        "Label": "Configurar",
+        "Hint": "Variáveis do yin e do yang: o que soma ao valor do atributo, a largura das curvas, o centro, o neutro e a queda, com o gráfico."
+      }
+    },
+    "RollType": {
+      "check": "Teste de atributo",
+      "attack": "Jogada de ataque",
+      "concentration": "Concentração",
+      "initiative": "Iniciativa",
+      "save": "Salvaguarda",
+      "skill": "Teste de perícia",
+      "tool": "Teste de ferramenta"
+    },
+    "Rolls": {
+      "Title": "Noite Karmic: rolagens",
+      "Intro": "Escolha, para cada tipo de rolagem, quais dados do Noite valem. Os dois dados: a proficiência molda o primeiro dado (@mod e @prof saem da fórmula) e o atributo decide o dado escondido. Só o primeiro dado: sem yin e yang. Só o dado escondido: d20 e bônus do D&D, com yin e yang por cima. O teste contra a morte nunca usa os dados do Noite. A vantagem e a desvantagem em d6 não dependem desta escolha: seguem a configuração \"Vantagem e desvantagem em d6 em toda rolagem d20\".",
+      "Die": "Dados por tipo de rolagem",
+      "Actors": "Atores",
+      "Mode": {
+        "noite": "Os dois dados do Noite",
+        "primeiro": "Só o primeiro dado",
+        "escondido": "Só o dado escondido",
+        "off": "d20 do D&D, sem os dados do Noite"
+      },
+      "Hint": {
+        "check": "Testes de atributo puros, como um teste de Força.",
+        "attack": "Ataques com arma e magia. O dano não muda.",
+        "concentration": "Salvaguarda de concentração. No d20 do D&D por padrão.",
+        "initiative": "Iniciativa pela ficha ou pelo combate. No d20 do D&D por padrão; com a iniciativa fixa do dnd5e não há rolagem.",
+        "save": "Salvaguardas, exceto concentração e teste contra a morte.",
+        "skill": "Testes de perícia.",
+        "tool": "Testes com ferramentas."
+      }
+    },
+    "Effects": {
+      "Title": "Efeitos dos resultados",
+      "Intro": "Cada efeito toca o seu som pouco antes de o dado parar e roda a sua macro quando ele para, uma vez, no navegador de quem fez a rolagem; se essa pessoa não puder rodar a macro, o GM roda. Vazio: nada. Cada ator pode ter som e macro próprios, pelo menu de controles da ficha; o que for preenchido lá vale no lugar destes.",
+      "IntroActor": "Som e macro só deste ator. Os campos preenchidos valem no lugar dos do módulo; os vazios usam os do módulo, mostrados embaixo de cada campo. A macro deste ator só roda para quem pode rodá-la (permissão Limitado ou mais na macro).",
+      "Hint": {
+        "3": "20 no primeiro dado e yang no escondido.",
+        "2": "20 no primeiro dado.",
+        "-2": "1 no primeiro dado.",
+        "-3": "1 no primeiro dado e yin no escondido."
+      },
+      "Sound": "Som",
+      "Macro": "Macro",
+      "MacroPlaceholder": "UUID ou id da macro, ou arraste uma macro para cá",
+      "MacroName": "Macro: {name}",
+      "MacroMissing": "Macro não encontrada.",
+      "NoMacro": "Sem macro.",
+      "NoMacroShort": "nenhuma",
+      "NoSound": "nenhum",
+      "ModuleDefault": "Padrão do módulo: {value}",
+      "TestSound": "Testar som",
+      "TestMacro": "Rodar macro",
+      "ClearMacro": "Limpar macro",
+      "Stop": "Parar",
+      "DropMacro": "Solte uma macro (da barra lateral ou da barra de atalhos).",
+      "EmptySound": "Escolha um arquivo para testar.",
+      "EmptyMacro": "Escolha uma macro para rodar.",
+      "NoPermission": "Você não tem permissão para rodar esta macro.",
+      "Playback": "Reprodução",
+      "Volume": "Volume",
+      "VolumeHint": "Volume dos sons neste navegador, vezes o volume de interface do Foundry. O teste usa o valor do controle, mesmo antes de salvar.",
+      "Lead": "Antecipação (ms)",
+      "LeadHint": "Quanto antes de o d20 do Dice So Nice parar o som começa; a macro roda quando ele para. Cada navegador tira o instante da parada da própria jogada do Dice So Nice.",
+      "ActorPlayback": "Volume e antecipação ficam no menu do módulo.",
+      "ActorControl": "Efeitos dos resultados"
+    },
+    "Boons": {
+      "Title": "Vantagens e desvantagens",
+      "Boons": "Vantagens",
+      "Banes": "Desvantagens",
+      "Roll": "Rolar",
+      "Hint": "Uma por fonte diferente; a mesma fonte repetida conta uma. Antes de rolar elas se anulam uma a uma; a diferença rola em d6 e vale o maior.",
+      "Sources": "Fontes: {list}",
+      "ResultNone": "Sem vantagem nem desvantagem.",
+      "ResultCancel": "Se anulam: nenhum dado.",
+      "ResultUp": "Maior de {count}d6, somado.",
+      "ResultDown": "Maior de {count}d6, subtraído.",
+      "Unnamed": "fonte do sistema",
+      "StatusSource": "{name} ×{count}",
+      "KeySource": "tecla",
+      "OneBoon": "1 vantagem",
+      "ManyBoons": "{count} vantagens",
+      "OneBane": "1 desvantagem",
+      "ManyBanes": "{count} desvantagens",
+      "And": " e ",
+      "Cancelled": "se anulam",
+      "Advantage": "vantagem",
+      "Disadvantage": "desvantagem"
+    },
+    "Status": {
+      "boon": "Vantagem",
+      "bane": "Desvantagem"
+    },
+    "Scope": {
+      "all": "Todos os atores",
+      "players": "Só atores com jogador",
+      "npcs": "Só atores sem jogador"
+    },
+    "Level": {
+      "3": "Efeito Maior",
+      "2": "Efeito Menor",
+      "1": "Yang",
+      "0": "Neutro",
+      "-1": "Yin",
+      "-2": "Efeito Menor contra",
+      "-3": "Efeito Maior contra"
+    },
+    "LevelHint": {
+      "3": "20 no primeiro dado e yang no escondido: vantagem decisiva, confirmada pelo mestre.",
+      "2": "20 no primeiro dado: efeitos de um crítico com menos restrições (Aflição 1, Atordoamento, Incapacitação, Cegueira…) até o fim do encontro.",
+      "1": "Yang no dado escondido: troque o efeito por uma condição simples. Na falha, uma pequena compensação.",
+      "-1": "Yin no dado escondido. No sucesso, um pequeno preço.",
+      "-2": "1 no primeiro dado: efeito menor contra você.",
+      "-3": "1 no primeiro dado e yin no escondido: efeito maior contra você."
+    },
+    "Ladder": {
+      "yes": "Sim",
+      "no": "Não",
+      "and": " e",
+      "but": ", mas"
+    },
+    "Second": {
+      "yang": "Yang",
+      "yin": "Yin",
+      "neutral": "Neutro"
+    },
+    "Details": {
+      "Attribute": "Atributo",
+      "ProfValue": "Prof {value}",
+      "Boons": "Vantagens",
+      "BoonValue": "{value} (maior de {count}d6)",
+      "Modifiers": "Modificadores",
+      "Total": "Total",
+      "ReplacedValue": "{total} no lugar dos dados",
+      "Level": "nível",
+      "Cr": "ND",
+      "NoProf": "sem proficiência",
+      "LevelValue": "{label} {value}",
+      "LevelHalf": "{label} {value} ÷ 2",
+      "LevelExpert": "{label} {value} + prof {pb}",
+      "LevelFraction": "{label} {value} × {fracao}"
+    },
+    "Config": {
+      "Scope": {
+        "Label": "Atores",
+        "Hint": "Um ator com a flag noite-karmic.ignorar verdadeira fica fora do sistema em qualquer escopo."
+      },
+      "Default": "Padrão: {value}.",
+      "Reset": "Restaurar padrão",
+      "Save": "Salvar",
+      "Saved": "Configurações do Noite Karmic salvas."
+    },
+    "Const": {
+      "VALOR_REF": {
+        "Label": "Valor de referência",
+        "Hint": "Valor de atributo do D&D que corresponde a ATR_REF."
+      },
+      "ATR_REF": {
+        "Label": "atr de referência",
+        "Hint": "atr do valor de referência (10 → 1)."
+      },
+      "VALOR_POR_ATR": {
+        "Label": "Valor por ponto de atr",
+        "Hint": "Pontos de valor para subir 1 de atr: maior deixa as curvas mais largas, e yin e yang mudam mais devagar com o atributo (com 2: 12 → 2, 18 → 5)."
+      },
+      "CENTRO": {
+        "Label": "Centro",
+        "Hint": "atr em que yin e yang são iguais e o neutro é o maior (1 = valor 10)."
+      },
+      "NEUTRO_CENTRO": {
+        "Label": "Neutro no centro (%)",
+        "Hint": "Chance de neutro no centro; yin e yang dividem o resto (90: 5% de cada)."
+      },
+      "NEUTRO_LONGE": {
+        "Label": "Neutro longe do centro (%)",
+        "Hint": "Chance de neutro a 10 de atr do centro, valor 30 ou −10 (70: cerca de 1% de neutro a menos por ponto de atributo perto do 10). Igual ou acima do neutro no centro, o neutro não cai."
+      },
+      "QUEDA": {
+        "Label": "Queda do lado contrário",
+        "Hint": "Ritmo em que o yin cai acima do centro, e o yang abaixo, por ponto de atr (0,2: cerca de 18% a menos por ponto de atr, 9,5% por ponto de atributo)."
+      },
+      "NIVEL_EXTRA": {
+        "Label": "Somado ao nível",
+        "Hint": "Entra no nível de quem rola (no ND, num NPC) antes das outras regras: com 2, um personagem de nível 5 rola como um de nível 7."
+      },
+      "FRACAO_METADE": {
+        "Label": "Pau para toda obra",
+        "Hint": "Parte do nível que entra com meia proficiência (pau para toda obra, Atleta Notável): 0,5 é a metade."
+      },
+      "PROF_ESPECIALISTA": {
+        "Label": "Especialista",
+        "Hint": "Vezes o bônus de proficiência somadas ao nível com especialização: 1 é nível + prof; 0, como proficiente."
+      },
+      "MEDIA_NIVEL_1": {
+        "Label": "Média no nível 1",
+        "Hint": "Média do dado no nível 1."
+      },
+      "MEDIA_NIVEL_20": {
+        "Label": "Média no nível 20",
+        "Hint": "Média do dado no nível 20; entre os dois, a média sobe a cada nível."
+      },
+      "CURVA_MEDIA": {
+        "Label": "Curva da subida",
+        "Hint": "1 sobe por igual a cada nível; acima de 1 sobe pouco nos primeiros níveis e muito nos últimos; abaixo de 1, o contrário."
+      },
+      "MEDIA_ACIMA_20": {
+        "Label": "Subida acima do 20",
+        "Hint": "Quanto a média sobe por nível depois do 20 (só especialistas passam do 20)."
+      },
+      "ESPALHAMENTO_NIVEL_1": {
+        "Label": "Largura no nível 1",
+        "Hint": "Largura da curva, em faces: maior deixa o gráfico mais gordo e os resultados mais espalhados; menor junta tudo perto da média."
+      },
+      "ESPALHAMENTO_NIVEL_20": {
+        "Label": "Largura no nível 20",
+        "Hint": "Largura da curva no nível 20; entre os dois, muda por igual a cada nível."
+      },
+      "PISO": {
+        "Label": "Chance mínima por face (%)",
+        "Hint": "Chance mínima de cada face de 2 a 19, em qualquer nível: qualquer face pode sair."
+      },
+      "CRITICO_NIVEL_1": {
+        "Label": "Chance de 20 no nível 1 (%)",
+        "Hint": "Chance de 20 no nível 1."
+      },
+      "CRITICO_FINAL": {
+        "Label": "Chance de 20 depois (%)",
+        "Hint": "Chance de 20 do nível de CRITICO_ATE_NIVEL em diante."
+      },
+      "CRITICO_ATE_NIVEL": {
+        "Label": "Nível do 20 final",
+        "Hint": "Nível em que a chance de 20 chega à final, subindo por igual desde o nível 1."
+      },
+      "FALHA_NIVEL_1": {
+        "Label": "Chance de 1 no nível 1 (%)",
+        "Hint": "Chance de 1 no nível 1."
+      },
+      "FALHA_NIVEL_20": {
+        "Label": "Chance de 1 no nível 20 (%)",
+        "Hint": "Chance de 1 no nível 20; entre os dois, cai pela mesma razão a cada nível, e acima do 20 fica."
+      },
+      "SEM_PROF_MEDIA": {
+        "Label": "Média",
+        "Hint": "Média do dado sem proficiência."
+      },
+      "SEM_PROF_ESPALHAMENTO": {
+        "Label": "Largura",
+        "Hint": "Largura da curva sem proficiência."
+      },
+      "SEM_PROF_CRITICO": {
+        "Label": "Chance de 20 (%)",
+        "Hint": "Chance de 20 sem proficiência."
+      },
+      "SEM_PROF_FALHA": {
+        "Label": "Chance de 1 (%)",
+        "Hint": "Chance de 1 sem proficiência."
+      },
+      "VALOR_EXTRA": {
+        "Label": "Somado ao valor do atributo",
+        "Hint": "Entra no valor do atributo antes da conversão: com 2, um 14 rola como um 16."
+      }
+    },
+    "Simulator": {
+      "Title": "Noite Karmic: simulador de chances",
+      "Score": "Valor do atributo",
+      "Boons": "Vantagens",
+      "Banes": "Desvantagens",
+      "BoonsHint": "Uma por fonte diferente, até o máximo configurado. Vantagens e desvantagens se anulam uma a uma; a diferença rola em d6 e vale o maior.",
+      "ToChat": "Enviar ao chat",
+      "Head": "atr {atr} · nível no dado {linha}",
+      "BoonNone": "sem vantagem",
+      "BoonUp": "vantagem: maior de {count}d6, média +{mean}",
+      "BoonDown": "desvantagem: maior de {count}d6, média −{mean}",
+      "FirstTitle": "Primeiro dado (nível)",
+      "HiddenTitle": "Dado escondido (só o atributo)",
+      "DcTitle": "Chance de alcançar a CD com a vantagem, sem outros bônus",
+      "Dc": "CD {dc}",
+      "LevelsTitle": "Resultado relativo",
+      "BarTooltip": "{face}: {chance} · {atLeast} de tirar {face} ou mais",
+      "Mean": "Média",
+      "Crit": "20",
+      "Fumble": "1",
+      "ChatTitle": "Simulação: atributo {score}, nível {nivel} ({tipo}), vantagens {adv}, desvantagens {dis}",
+      "Level": "Nível",
+      "Kind": "Proficiência"
+    },
+    "Errors": {
+      "LibWrapper": "Noite Karmic: o libWrapper precisa estar ativo.",
+      "Dnd5e": "Noite Karmic: CONFIG.Dice.D20Roll não encontrado. Versão do dnd5e incompatível."
+    },
+    "Kind": {
+      "nenhuma": "Sem proficiência",
+      "metade": "Pau para toda obra",
+      "proficiente": "Proficiente",
+      "especialista": "Especialista"
+    },
+    "FirstDie": {
+      "Title": "Noite Karmic: primeiro dado",
+      "Head": "Nível no dado: {indice}",
+      "HeadNone": "Sem proficiência: o nível não conta",
+      "OutOfRange": "A média pedida ({pedida}) não cabe com essas chances de 20 e de 1 e a chance mínima: o dado fica em {media} (dá de {min} a {max}).",
+      "Groups": {
+        "nivel": {
+          "Legend": "Nível no dado",
+          "Hint": "Que nível entra no dado nas rolagens com proficiência. Sem proficiência o nível não conta."
+        },
+        "media": {
+          "Legend": "Média",
+          "Hint": "Onde a curva fica em cada nível."
+        },
+        "forma": {
+          "Legend": "Forma",
+          "Hint": "Largura da curva e chance mínima de cada face."
+        },
+        "extremos": {
+          "Legend": "20 e 1",
+          "Hint": "Chances do 20 e do 1, em %."
+        },
+        "semProf": {
+          "Legend": "Sem proficiência",
+          "Hint": "O dado das rolagens sem proficiência, igual em qualquer nível."
+        }
+      }
+    },
+    "HiddenDie": {
+      "Title": "Noite Karmic: dado escondido",
+      "Head": "atr {atr}",
+      "ByScore": "Chances por valor de atributo",
+      "Bar": "Valor {valor}: yang {yang} · neutro {neutro} · yin {yin}",
+      "Groups": {
+        "atributo": {
+          "Legend": "Atributo",
+          "Hint": "atr = ATR_REF + (valor + VALOR_EXTRA − VALOR_REF) / VALOR_POR_ATR (padrão: 10 → 1, 12 → 2, 18 → 5)."
+        },
+        "chances": {
+          "Legend": "Yin e yang",
+          "Hint": "Só o atributo mexe neste dado. No centro yin e yang são iguais e o neutro é o maior. A cada ponto longe do centro o neutro cai um pouco: acima, o que ele perde vai para o yang; abaixo, para o yin. O lado contrário também cai."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,394 @@
+{
+  "NOITE_KARMIC": {
+    "Settings": {
+      "Enabled": {
+        "Name": "Use Noite Karmic",
+        "Hint": "Ability modifier and proficiency leave the formula: the level, with the roll's proficiency, shapes the first die, and the ability score shapes the hidden die (yang and yin). Other bonuses still add up as in dnd5e."
+      },
+      "Ladder": {
+        "Name": "Show the Luck ladder",
+        "Hint": "With a known target (DC, or AC of a single target), the badge shows Yes and · Yes, but · No, but · No and. Follows dnd5e's DC visibility."
+      },
+      "BoonLimit": {
+        "Name": "Maximum advantages and disadvantages",
+        "Hint": "How many advantages, and how many disadvantages, a roll can have, each side counted before they cancel. Shadow of the Demon Lord has no cap: only the highest d6 counts, so extra dice barely change anything (mean of the highest with 1, 3 and 6 dice: 3.5 · 4.96 · 5.56). Applies to the picker, the conditions and the simulator."
+      },
+      "BoonsEverywhere": {
+        "Name": "Advantage and disadvantage as d6 on every d20 roll",
+        "Hint": "When on, every advantage and disadvantage on a d20 test becomes a d6 (the Shadow of the Demon Lord rules), also on rolls without the Noite first die: types set to the D&D d20 (initiative and concentration, by default), hidden die only, attacks with a flat bonus and death saves. When off, those rolls go back to rolling dnd5e's second d20."
+      },
+      "BoonStatuses": {
+        "Name": "Advantage and Disadvantage conditions",
+        "Hint": "Adds the Advantage and Disadvantage conditions to the token HUD. Each one counts as its counter value (Status Icon Counters; no counter, 1) on every roll with advantage as d6. A condition with the id vantagem or desvantagem created by another module, such as Custom D&D 5e, counts the same way. Reloads the world."
+      },
+      "Tooltip": {
+        "Name": "Details in the roll tooltip",
+        "Hint": "When the roll is expanded, shows the ability, the level that went into the first die, the advantages and the other modifiers."
+      },
+      "RollsMenu": {
+        "Name": "Rolls",
+        "Label": "Choose rolls",
+        "Hint": "Which d20 rolls use the Noite dice and how, type by type, and which actors."
+      },
+      "EffectsMenu": {
+        "Name": "Result effects",
+        "Label": "Configure result effects",
+        "Hint": "A sound and a macro for each effect (minor and major, on a 20 and on a 1): the sound plays shortly before the die stops and the macro runs when it stops. Each actor can have its own, from the sheet's menu."
+      },
+      "SimulatorMenu": {
+        "Name": "Chance simulator",
+        "Label": "Simulate",
+        "Hint": "Opens a window where you enter the ability score, level, proficiency, advantages and disadvantages and see the chances: the first die, yin and yang, the DCs and each result."
+      },
+      "FirstDieMenu": {
+        "Name": "First die (level)",
+        "Label": "Configure",
+        "Hint": "Variables that build the first die: what adds to the level, the mean, the curve width, the 20, the 1 and the die without proficiency, with the chart."
+      },
+      "HiddenDieMenu": {
+        "Name": "Hidden die (ability)",
+        "Label": "Configure",
+        "Hint": "Yin and yang variables: what adds to the ability score, the curve width, the center, neutral and the drop, with the chart."
+      }
+    },
+    "RollType": {
+      "check": "Ability check",
+      "attack": "Attack roll",
+      "concentration": "Concentration",
+      "initiative": "Initiative",
+      "save": "Saving throw",
+      "skill": "Skill check",
+      "tool": "Tool check"
+    },
+    "Rolls": {
+      "Title": "Noite Karmic: rolls",
+      "Intro": "For each roll type, choose which Noite dice apply. Both dice: proficiency shapes the first die (@mod and @prof leave the formula) and the ability score drives the hidden die. First die only: no yin and yang. Hidden die only: D&D d20 and bonuses, with yin and yang on top. Death saves never use the Noite dice. Advantage and disadvantage as d6 do not depend on this choice: they follow the setting \"Advantage and disadvantage as d6 on every d20 roll\".",
+      "Die": "Dice per roll type",
+      "Actors": "Actors",
+      "Mode": {
+        "noite": "Both Noite dice",
+        "primeiro": "First die only",
+        "escondido": "Hidden die only",
+        "off": "D&D d20, without the Noite dice"
+      },
+      "Hint": {
+        "check": "Plain ability checks, such as a Strength check.",
+        "attack": "Weapon and spell attacks. Damage does not change.",
+        "concentration": "Concentration saving throw. On the D&D d20 by default.",
+        "initiative": "Initiative from the sheet or the combat tracker. On the D&D d20 by default; with dnd5e's fixed initiative there is no roll.",
+        "save": "Saving throws, except concentration and death saves.",
+        "skill": "Skill checks.",
+        "tool": "Tool checks."
+      }
+    },
+    "Effects": {
+      "Title": "Result effects",
+      "Intro": "Each effect plays its sound shortly before the die stops and runs its macro when it stops, once, in the browser of whoever made the roll; if they can't run the macro, the GM does. Empty: nothing. Each actor can have its own sound and macro, from its sheet's controls menu; what is filled in there replaces these.",
+      "IntroActor": "Sound and macro for this actor only. Filled fields replace the module's; empty fields use the module's, shown under each field. This actor's macro only runs for whoever can run it (Limited permission or higher on the macro).",
+      "Hint": {
+        "3": "20 on the first die and yang on the hidden one.",
+        "2": "20 on the first die.",
+        "-2": "1 on the first die.",
+        "-3": "1 on the first die and yin on the hidden one."
+      },
+      "Sound": "Sound",
+      "Macro": "Macro",
+      "MacroPlaceholder": "Macro UUID or ID, or drag a macro here",
+      "MacroName": "Macro: {name}",
+      "MacroMissing": "Macro not found.",
+      "NoMacro": "No macro.",
+      "NoMacroShort": "none",
+      "NoSound": "none",
+      "ModuleDefault": "Module default: {value}",
+      "TestSound": "Test sound",
+      "TestMacro": "Run macro",
+      "ClearMacro": "Clear macro",
+      "Stop": "Stop",
+      "DropMacro": "Drop a macro (from the sidebar or the hotbar).",
+      "EmptySound": "Choose a file to test.",
+      "EmptyMacro": "Choose a macro to run.",
+      "NoPermission": "You don't have permission to run this macro.",
+      "Playback": "Playback",
+      "Volume": "Volume",
+      "VolumeHint": "Sound volume in this browser, times Foundry's interface volume. The test uses the slider's value, even before saving.",
+      "Lead": "Lead time (ms)",
+      "LeadHint": "How long before the Dice So Nice d20 stops the sound starts; the macro runs when it stops. Each browser reads the stopping moment from its own Dice So Nice throw.",
+      "ActorPlayback": "Volume and lead time stay in the module's menu.",
+      "ActorControl": "Result effects"
+    },
+    "Boons": {
+      "Title": "Advantages and disadvantages",
+      "Boons": "Advantages",
+      "Banes": "Disadvantages",
+      "Roll": "Roll",
+      "Hint": "One per different source; the same source repeated counts once. Before rolling they cancel one for one; the difference is rolled in d6 and only the highest counts.",
+      "Sources": "Sources: {list}",
+      "ResultNone": "No advantage or disadvantage.",
+      "ResultCancel": "They cancel: no die.",
+      "ResultUp": "Highest of {count}d6, added.",
+      "ResultDown": "Highest of {count}d6, subtracted.",
+      "Unnamed": "system source",
+      "StatusSource": "{name} ×{count}",
+      "KeySource": "key",
+      "OneBoon": "1 advantage",
+      "ManyBoons": "{count} advantages",
+      "OneBane": "1 disadvantage",
+      "ManyBanes": "{count} disadvantages",
+      "And": " and ",
+      "Cancelled": "they cancel",
+      "Advantage": "advantage",
+      "Disadvantage": "disadvantage"
+    },
+    "Status": {
+      "boon": "Advantage",
+      "bane": "Disadvantage"
+    },
+    "Scope": {
+      "all": "All actors",
+      "players": "Player-owned actors only",
+      "npcs": "Actors without a player only"
+    },
+    "Level": {
+      "3": "Major Effect",
+      "2": "Minor Effect",
+      "1": "Yang",
+      "0": "Neutral",
+      "-1": "Yin",
+      "-2": "Minor Effect against",
+      "-3": "Major Effect against"
+    },
+    "LevelHint": {
+      "3": "20 on the first die and yang on the hidden one: a decisive advantage, confirmed by the GM.",
+      "2": "20 on the first die: critical effects with fewer restrictions (Affliction 1, Stunned, Incapacitated, Blinded…) until the end of the encounter.",
+      "1": "Yang on the hidden die: trade the effect for a simple condition. On a failure, a small compensation.",
+      "-1": "Yin on the hidden die. On a success, a small price.",
+      "-2": "1 on the first die: a minor effect against you.",
+      "-3": "1 on the first die and yin on the hidden one: a major effect against you."
+    },
+    "Ladder": {
+      "yes": "Yes",
+      "no": "No",
+      "and": " and",
+      "but": ", but"
+    },
+    "Second": {
+      "yang": "Yang",
+      "yin": "Yin",
+      "neutral": "Neutral"
+    },
+    "Details": {
+      "Attribute": "Ability",
+      "ProfValue": "Prof {value}",
+      "Boons": "Advantages",
+      "BoonValue": "{value} (highest of {count}d6)",
+      "Modifiers": "Modifiers",
+      "Total": "Total",
+      "ReplacedValue": "{total} in place of the dice",
+      "Level": "level",
+      "Cr": "CR",
+      "NoProf": "no proficiency",
+      "LevelValue": "{label} {value}",
+      "LevelHalf": "{label} {value} ÷ 2",
+      "LevelExpert": "{label} {value} + prof {pb}",
+      "LevelFraction": "{label} {value} × {fracao}"
+    },
+    "Config": {
+      "Scope": {
+        "Label": "Actors",
+        "Hint": "An actor with the noite-karmic.ignorar flag set to true is left out in any scope."
+      },
+      "Default": "Default: {value}.",
+      "Reset": "Restore defaults",
+      "Save": "Save",
+      "Saved": "Noite Karmic settings saved."
+    },
+    "Const": {
+      "VALOR_REF": {
+        "Label": "Reference score",
+        "Hint": "D&D ability score that maps to ATR_REF."
+      },
+      "ATR_REF": {
+        "Label": "Reference atr",
+        "Hint": "atr of the reference score (10 → 1)."
+      },
+      "VALOR_POR_ATR": {
+        "Label": "Score per atr point",
+        "Hint": "Score points to raise atr by 1: higher makes the curves wider, and yin and yang change more slowly with the score (with 2: 12 → 2, 18 → 5)."
+      },
+      "CENTRO": {
+        "Label": "Center",
+        "Hint": "atr where yin and yang are equal and neutral is the largest (1 = score 10)."
+      },
+      "NEUTRO_CENTRO": {
+        "Label": "Neutral at the center (%)",
+        "Hint": "Chance of neutral at the center; yin and yang split the rest (90: 5% each)."
+      },
+      "NEUTRO_LONGE": {
+        "Label": "Neutral far from the center (%)",
+        "Hint": "Chance of neutral 10 atr away from the center, score 30 or −10 (70: about 1% less neutral per ability point near 10). At or above neutral at the center, neutral doesn't drop."
+      },
+      "QUEDA": {
+        "Label": "Opposite side drop",
+        "Hint": "How fast yin falls above the center, and yang below it, per atr point (0.2: about 18% less per atr point, 9.5% per ability point)."
+      },
+      "NIVEL_EXTRA": {
+        "Label": "Added to level",
+        "Hint": "Goes into the roller's level (CR, for an NPC) before the other rules: with 2, a level 5 character rolls like a level 7 one."
+      },
+      "FRACAO_METADE": {
+        "Label": "Jack of all trades",
+        "Hint": "Part of the level used with half proficiency (Jack of All Trades, Remarkable Athlete): 0.5 is half."
+      },
+      "PROF_ESPECIALISTA": {
+        "Label": "Expertise",
+        "Hint": "Times the proficiency bonus is added to the level with expertise: 1 is level + prof; 0, like proficient."
+      },
+      "MEDIA_NIVEL_1": {
+        "Label": "Mean at level 1",
+        "Hint": "The die's mean at level 1."
+      },
+      "MEDIA_NIVEL_20": {
+        "Label": "Mean at level 20",
+        "Hint": "The die's mean at level 20; in between, the mean rises each level."
+      },
+      "CURVA_MEDIA": {
+        "Label": "Rise curve",
+        "Hint": "1 rises evenly each level; above 1 rises little in the first levels and a lot in the last; below 1, the opposite."
+      },
+      "MEDIA_ACIMA_20": {
+        "Label": "Rise above 20",
+        "Hint": "How much the mean rises per level past 20 (only expertise goes past 20)."
+      },
+      "ESPALHAMENTO_NIVEL_1": {
+        "Label": "Width at level 1",
+        "Hint": "Curve width, in faces: higher makes the chart fatter and results more spread; lower packs everything near the mean."
+      },
+      "ESPALHAMENTO_NIVEL_20": {
+        "Label": "Width at level 20",
+        "Hint": "Curve width at level 20; in between, it changes evenly each level."
+      },
+      "PISO": {
+        "Label": "Minimum chance per face (%)",
+        "Hint": "Minimum chance of each face from 2 to 19, at any level: any face can come up."
+      },
+      "CRITICO_NIVEL_1": {
+        "Label": "Chance of 20 at level 1 (%)",
+        "Hint": "Chance of 20 at level 1."
+      },
+      "CRITICO_FINAL": {
+        "Label": "Chance of 20 after (%)",
+        "Hint": "Chance of 20 from level CRITICO_ATE_NIVEL on."
+      },
+      "CRITICO_ATE_NIVEL": {
+        "Label": "Level of the final 20",
+        "Hint": "Level where the chance of 20 reaches the final one, rising evenly from level 1."
+      },
+      "FALHA_NIVEL_1": {
+        "Label": "Chance of 1 at level 1 (%)",
+        "Hint": "Chance of 1 at level 1."
+      },
+      "FALHA_NIVEL_20": {
+        "Label": "Chance of 1 at level 20 (%)",
+        "Hint": "Chance of 1 at level 20; in between, it falls by the same ratio each level, and above 20 it stays."
+      },
+      "SEM_PROF_MEDIA": {
+        "Label": "Mean",
+        "Hint": "Mean of the die without proficiency."
+      },
+      "SEM_PROF_ESPALHAMENTO": {
+        "Label": "Width",
+        "Hint": "Curve width without proficiency."
+      },
+      "SEM_PROF_CRITICO": {
+        "Label": "Chance of 20 (%)",
+        "Hint": "Chance of 20 without proficiency."
+      },
+      "SEM_PROF_FALHA": {
+        "Label": "Chance of 1 (%)",
+        "Hint": "Chance of 1 without proficiency."
+      },
+      "VALOR_EXTRA": {
+        "Label": "Added to ability score",
+        "Hint": "Goes into the ability score before the conversion: with 2, a 14 rolls like a 16."
+      }
+    },
+    "Simulator": {
+      "Title": "Noite Karmic: chance simulator",
+      "Score": "Ability score",
+      "Boons": "Advantages",
+      "Banes": "Disadvantages",
+      "BoonsHint": "One per different source, up to the configured maximum. Advantages and disadvantages cancel one for one; the difference is rolled in d6 and only the highest counts.",
+      "ToChat": "Send to chat",
+      "Head": "atr {atr} · die level {linha}",
+      "BoonNone": "no advantage",
+      "BoonUp": "advantage: highest of {count}d6, mean +{mean}",
+      "BoonDown": "disadvantage: highest of {count}d6, mean −{mean}",
+      "FirstTitle": "First die (level)",
+      "HiddenTitle": "Hidden die (ability only)",
+      "DcTitle": "Chance to reach the DC with advantage, without other bonuses",
+      "Dc": "DC {dc}",
+      "LevelsTitle": "Relative result",
+      "BarTooltip": "{face}: {chance} · {atLeast} to roll {face} or more",
+      "Mean": "Mean",
+      "Crit": "20",
+      "Fumble": "1",
+      "ChatTitle": "Simulation: ability {score}, level {nivel} ({tipo}), advantages {adv}, disadvantages {dis}",
+      "Level": "Level",
+      "Kind": "Proficiency"
+    },
+    "Errors": {
+      "LibWrapper": "Noite Karmic: libWrapper must be active.",
+      "Dnd5e": "Noite Karmic: CONFIG.Dice.D20Roll not found. Incompatible dnd5e version."
+    },
+    "Kind": {
+      "nenhuma": "No proficiency",
+      "metade": "Jack of all trades",
+      "proficiente": "Proficient",
+      "especialista": "Expertise"
+    },
+    "FirstDie": {
+      "Title": "Noite Karmic: first die",
+      "Head": "Die level: {indice}",
+      "HeadNone": "No proficiency: level doesn't count",
+      "OutOfRange": "The requested mean ({pedida}) doesn't fit with these chances of 20 and 1 and the minimum chance: the die stays at {media} (range {min} to {max}).",
+      "Groups": {
+        "nivel": {
+          "Legend": "Die level",
+          "Hint": "Which level goes into the die on rolls with proficiency. Without proficiency the level doesn't count."
+        },
+        "media": {
+          "Legend": "Mean",
+          "Hint": "Where the curve sits at each level."
+        },
+        "forma": {
+          "Legend": "Shape",
+          "Hint": "Curve width and the minimum chance of each face."
+        },
+        "extremos": {
+          "Legend": "20 and 1",
+          "Hint": "Chances of 20 and 1, in %."
+        },
+        "semProf": {
+          "Legend": "No proficiency",
+          "Hint": "The die for rolls without proficiency, the same at any level."
+        }
+      }
+    },
+    "HiddenDie": {
+      "Title": "Noite Karmic: hidden die",
+      "Head": "atr {atr}",
+      "ByScore": "Chances by ability score",
+      "Bar": "Score {valor}: yang {yang} · neutral {neutro} · yin {yin}",
+      "Groups": {
+        "atributo": {
+          "Legend": "Ability",
+          "Hint": "atr = ATR_REF + (score + VALOR_EXTRA − VALOR_REF) / VALOR_POR_ATR (default: 10 → 1, 12 → 2, 18 → 5)."
+        },
+        "chances": {
+          "Legend": "Yin and yang",
+          "Hint": "Only the ability score moves this die. At the center yin and yang are equal and neutral is highest. Each point away from the center neutral drops a little: above, what it loses goes to yang; below, to yin. The opposite side drops too."
+        }
+      }
+    }
+  }
+}

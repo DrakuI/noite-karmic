@@ -1,0 +1,29 @@
+<div class="noite-karmic-rolls-body">
+  <p class="hint">{{localize "NOITE_KARMIC.Rolls.Intro"}}</p>
+  <fieldset>
+    <legend>{{localize "NOITE_KARMIC.Rolls.Die"}}</legend>
+    {{#each types}}
+    <div class="form-group">
+      <label for="{{id}}">{{localize label}}</label>
+      <div class="form-fields">
+        <select id="{{id}}" name="rollTypes.{{key}}">
+          {{selectOptions @root.modes selected=value localize=true}}
+        </select>
+      </div>
+      <p class="hint">{{localize hint}}</p>
+    </div>
+    {{/each}}
+  </fieldset>
+  <fieldset>
+    <legend>{{localize "NOITE_KARMIC.Rolls.Actors"}}</legend>
+    <div class="form-group">
+      <label for="{{idPrefix}}-scope">{{localize "NOITE_KARMIC.Config.Scope.Label"}}</label>
+      <div class="form-fields">
+        <select id="{{idPrefix}}-scope" name="actorScope">
+          {{selectOptions scopeOptions selected=actorScope localize=true}}
+        </select>
+      </div>
+      <p class="hint">{{localize "NOITE_KARMIC.Config.Scope.Hint"}}</p>
+    </div>
+  </fieldset>
+</div>

@@ -1,0 +1,17 @@
+<div class="noite-karmic-die-fields">
+  {{#each groups}}
+  <fieldset>
+    <legend>{{localize legend}}</legend>
+    <p class="hint">{{localize hint}}</p>
+    {{#each fields}}
+    <div class="form-group">
+      <label for="{{id}}"><code>{{key}}</code> {{localize label}}</label>
+      <div class="form-fields">
+        <input type="number" id="{{id}}" name="{{name}}" value="{{value}}" min="{{min}}" max="{{max}}" step="any">
+      </div>
+      <p class="hint">{{localize hint}} {{localize "NOITE_KARMIC.Config.Default" value=defaultValue}}</p>
+    </div>
+    {{/each}}
+  </fieldset>
+  {{/each}}
+</div>

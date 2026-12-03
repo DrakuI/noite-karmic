@@ -1,0 +1,17 @@
+<aside class="noite-karmic-die-preview">
+  <div class="noite-karmic-preview-inputs">
+    <label>
+      <span>{{localize "NOITE_KARMIC.Simulator.Level"}}</span>
+      <input type="number" data-preview="nivel" value="{{preview.nivel}}" min="1" max="20" step="1">
+    </label>
+    <label>
+      <span>{{localize "NOITE_KARMIC.Simulator.Kind"}}</span>
+      <select data-preview="tipo">{{selectOptions kinds selected=preview.tipo localize=true}}</select>
+    </label>
+  </div>
+  <p class="noite-karmic-preview-head"></p>
+  <div class="noite-karmic-chart noite-karmic-face-chart"></div>
+  <div class="noite-karmic-axis">{{#each faces}}<span class="{{cls}}">{{face}}</span>{{/each}}</div>
+  <div class="noite-karmic-cells"></div>
+  <p class="noite-karmic-preview-warn"></p>
+</aside>
