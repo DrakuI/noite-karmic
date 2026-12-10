@@ -586,6 +586,13 @@ test("termo refeito da fórmula (Roll#clone): reconhecido pelo lugar e pela cont
   assert.deepEqual(resultado.readBoonOnly({ _evaluated: true, terms: [d20], d20, options: { [MODULE_ID]: { boons: true, first: false, vantagens: 1, desvantagens: 1 } } }).boon, { sign: 0, count: 0, value: 0, vantagens: 1, desvantagens: 1 });
 });
 
+test("cartão do midi-qol: a fórmula sem os rótulos dos termos ainda acha a rolagem", () => {
+  const { bareFormula } = chat;
+  assert.equal(bareFormula("1d20 + 1d6kh[vantagem] - 1[Exaustão]"), "1d20 + 1d6kh - 1");
+  assert.equal(bareFormula("1d20 + 3[Força] + 3[Proficiência]"), bareFormula(" 1d20 +  3 + 3 "));
+  assert.notEqual(bareFormula("1d20 + 1d6kh[vantagem]"), bareFormula("1d20 + 2d6kh[vantagem]"));
+});
+
 test("idiomas: as mesmas chaves, e as do código existem", () => {
   const plano = (o, p = "") => Object.entries(o).flatMap(([k, v]) => (v && typeof v === "object" ? plano(v, `${p}${k}.`) : [`${p}${k}`]));
   const pt = plano(JSON.parse(ler("lang", "pt-BR.json")));

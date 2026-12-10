@@ -35,12 +35,18 @@ const signed = (x) => (x >= 0 ? `+${decimal(x)}` : decimal(x));
 
 const normalize = (text) => String(text ?? "").replace(/\s+/g, " ").trim();
 
+/**
+ * Fórmula sem o rótulo de cada termo: "1d20 + 1d6kh[vantagem]" vira "1d20 + 1d6kh". O midi-qol escreve assim a
+ * fórmula do ataque no cartão.
+ */
+export const bareFormula = (text) => normalize(String(text ?? "").replace(/\[[^\]]*\]/g, ""));
+
 const isCompact = (el) => !el.querySelector(".dice-formula") && !!el.querySelector(".total");
 
-/** A rolagem combina com o elemento: pela fórmula no formato clássico, pelo total no compacto. */
+/** A rolagem combina com o elemento: pela fórmula sem rótulos no formato clássico, pelo total no compacto. */
 function matchesRoll(el, roll) {
   if (isCompact(el)) return normalize(el.querySelector(".total")?.textContent) === String(roll.total);
-  return normalize(el.querySelector(".dice-formula")?.textContent) === normalize(roll.formula);
+  return bareFormula(el.querySelector(".dice-formula")?.textContent) === bareFormula(roll.formula);
 }
 
 /** Elemento `.dice-roll` da rolagem: o de mesmo índice se combina, senão o primeiro livre que combina. */
