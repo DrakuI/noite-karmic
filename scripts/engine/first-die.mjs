@@ -3,7 +3,7 @@
  *
  * Cada nível tem uma média, uma largura, uma chance de 20 e uma chance de 1 (em %). O dado sai assim:
  *  1. o 1 e o 20 com as chances do nível;
- *  2. piso: cada face de 2 a 19 tem pelo menos PISO (como os pares do agouro do r.d20$: qualquer face pode sair);
+ *  2. piso: cada face de 2 a 19 tem pelo menos PISO, então qualquer face pode sair;
  *  3. corpo: o resto se espalha em 2..19 numa curva em sino (normal discreta) com a largura do nível; o centro da
  *     curva fica onde a média do dado inteiro bate com a do nível (bisseção).
  * Uma média fora do alcance (corpo todo no 2 ou todo no 19) fica no limite, e a distribuição diz que foi ajustada.

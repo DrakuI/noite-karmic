@@ -11,11 +11,11 @@
     <span>{{localize "NOITE_KARMIC.Simulator.Kind"}}</span>
     <select name="tipo">{{selectOptions kinds selected=state.tipo localize=true}}</select>
   </label>
-  <label data-tooltip="NOITE_KARMIC.Simulator.BoonsHint">
+  <label{{#if boonsHint}} data-tooltip="{{boonsHint}}"{{/if}}>
     <span>{{localize "NOITE_KARMIC.Simulator.Boons"}}</span>
     <input type="number" name="adv" value="{{state.adv}}" min="0" max="{{maxBoons}}" step="1">
   </label>
-  <label data-tooltip="NOITE_KARMIC.Simulator.BoonsHint">
+  <label{{#if boonsHint}} data-tooltip="{{boonsHint}}"{{/if}}>
     <span>{{localize "NOITE_KARMIC.Simulator.Banes"}}</span>
     <input type="number" name="dis" value="{{state.dis}}" min="0" max="{{maxBoons}}" step="1">
   </label>

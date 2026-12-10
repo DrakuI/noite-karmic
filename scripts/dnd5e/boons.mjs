@@ -2,8 +2,8 @@
  * Vantagens e desvantagens das rolagens d20, como em Shadow of the Demon Lord: cada vantagem e cada
  * desvantagem é um d6; antes de rolar elas se anulam uma a uma, rola-se a diferença e vale só o maior, somado
  * (sobram vantagens) ou subtraído (sobram desvantagens). Cada fonte diferente conta uma; a mesma fonte
- * repetida conta uma só (sources.mjs). Valem nas rolagens cuja preparação tem `boons` (roll-config.mjs): as
- * do primeiro dado do Noite e, com a configuração `boonsEverywhere`, todas as outras.
+ * repetida conta uma só (sources.mjs). Valem nas rolagens cuja preparação tem `boons` (roll-config.mjs): todas,
+ * com a configuração `boonDice` ligada; nenhuma, desligada.
  *
  * Quantas de cada lado:
  *  - na janela de rolagem, o seletor do módulo (Vantagens e Desvantagens, de 0 ao máximo configurado), que
@@ -20,16 +20,12 @@
  * mensagem e deixa a aplicação idempotente. Uma rolagem refeita da própria fórmula (`Roll#clone`, que o dnd5e
  * usa na iniciativa escolhida pela janela) perde a marca; nela o termo é reconhecido pelo lugar e pela
  * contagem gravada (`boonTerm`).
- *
- * Renúncias: num ataque do midi-qol, quem ataca pode abrir mão de vantagens (Ataque Brutal do Mantras: cada
- * nível de Letalidade custa uma). Elas tiram vantagens da contagem depois de somadas as fontes, sem tirar a
- * fonte da lista, e aparecem nas fontes como "motivo −N" (`fontes.renuncias`).
  */
 
 import { MODULE_ID } from "../constants.mjs";
 import { BOON_FACES } from "../engine/index.mjs";
 import { getBoonLimit } from "../settings.mjs";
-import { attackSources, rollSources, workflowOf } from "./sources.mjs";
+import { rollSources } from "./sources.mjs";
 
 /** Campos do seletor na janela de rolagem; valem para todas as rolagens moldadas da janela. */
 export const BOON_FIELDS = Object.freeze({ boons: "noiteKarmicVantagens", banes: "noiteKarmicDesvantagens" });
@@ -43,14 +39,10 @@ export function boonCount(value, limit = getBoonLimit()) {
 }
 
 /**
- * A preparação troca vantagem e desvantagem por d6? Preparações sem o campo `boons` (gravadas por versões
- * anteriores a 1.8) seguem o primeiro dado.
+ * A preparação troca vantagem e desvantagem por d6?
  * @param {object|null|undefined} info  `options["noite-karmic"]` de uma rolagem.
  */
-export function usesBoons(info) {
-  if (!info) return false;
-  return typeof info.boons === "boolean" ? info.boons : (info.first !== false) && !!info.params;
-}
+export const usesBoons = (info) => info?.boons === true;
 
 /**
  * Índice do termo de vantagem que perdeu a marca: o `Nd6kh` logo depois do d20, com o sinal e a quantidade
@@ -103,8 +95,7 @@ function sourceLabels(sources, key = 0) {
 
 /**
  * Grava na preparação da rolagem as fontes e as quantidades de cada lado: as do seletor da janela, se o
- * formulário as traz, senão as detectadas (mais a tecla de vantagem ou desvantagem do dnd5e, menos as
- * vantagens renunciadas no workflow do midi-qol).
+ * formulário as traz, senão as detectadas (mais a tecla de vantagem ou desvantagem do dnd5e).
  * @param {object} info  `config.options["noite-karmic"]`.
  * @param {object} context
  * @param {object} [context.process]            Configuração do processo de rolagem.
@@ -117,20 +108,14 @@ export function assignBoons(info, { process = null, config = null, actor = null,
   delete info.tardia;
   const key = Math.sign(Number(process?.[MODULE_ID]?.tecla) || 0);
   const sources = rollSources({ process, config, actor, key });
-  const fontes = sourceLabels(sources, key);
-  const waived = waivedBoons(workflowOf(process));
-  const waivedTotal = waived.reduce((total, entry) => total + entry.quantidade, 0);
-  if (waived.length) fontes.renuncias = waived.map((entry) => waivedLabel(entry.motivo, entry.quantidade));
   const detected = {
-    vantagens: boonCount(sources.boons.length + sources.boonStatus + Number(key > 0) - waivedTotal),
+    vantagens: boonCount(sources.boons.length + sources.boonStatus + Number(key > 0)),
     desvantagens: boonCount(sources.banes.length + sources.baneStatus + Number(key < 0))
   };
   const chosen = !!formData?.has?.(BOON_FIELDS.boons) || !!formData?.has?.(BOON_FIELDS.banes);
-  info.fontes = fontes;
+  info.fontes = sourceLabels(sources, key);
   info.detectadas = detected;
   info.escolhidas = chosen;
-  if (waivedTotal) info.renunciadas = waivedTotal;
-  else delete info.renunciadas;
   info.vantagens = chosen ? boonCount(formData.get(BOON_FIELDS.boons) ?? detected.vantagens) : detected.vantagens;
   info.desvantagens = chosen ? boonCount(formData.get(BOON_FIELDS.banes) ?? detected.desvantagens) : detected.desvantagens;
 }
@@ -172,71 +157,6 @@ export function countDeferredBoons(info, options) {
     }
   }
   assignBoons(info, { config: { options }, actor });
-}
-
-/* -------------------------------------------- */
-/*  Renúncias e contagem antes do ataque        */
-/* -------------------------------------------- */
-
-/**
- * Renúncias ficam nas opções do workflow do midi-qol, `workflowOptions["noite-karmic"].renuncias`, como
- * `{ motivo: quantidade }`: valem para toda rolagem de ataque do workflow, inclusive a refeita pela janela, e o
- * midi-qol as guarda no cartão com o resto das opções.
- */
-const WAIVED_KEY = "renuncias";
-
-/** Rótulo de uma renúncia nas listas de fontes ("Ataque Brutal −1"), igual em todos os idiomas. */
-export const waivedLabel = (motivo, quantidade) => `${motivo} −${quantidade}`;
-
-/**
- * Renúncias gravadas num workflow do midi-qol.
- * @param {object|null} workflow
- * @returns {{ motivo: string, quantidade: number }[]}
- */
-export function waivedBoons(workflow) {
-  const stored = workflow?.workflowOptions?.[MODULE_ID]?.[WAIVED_KEY];
-  if (!stored || typeof stored !== "object") return [];
-  return Object.entries(stored)
-    .map(([motivo, value]) => ({ motivo, quantidade: Math.max(Math.trunc(Number(value)) || 0, 0) }))
-    .filter((entry) => entry.quantidade > 0);
-}
-
-/**
- * Grava no workflow de quantas vantagens quem ataca abre mão por um motivo; 0 apaga o motivo.
- * @param {object} workflow    Workflow do midi-qol.
- * @param {number} quantidade
- * @param {string} motivo      O mesmo motivo de novo troca a quantidade.
- * @returns {number} Total de vantagens renunciadas no workflow.
- */
-export function waiveBoons(workflow, quantidade, motivo) {
-  if (!workflow || typeof workflow !== "object") throw new Error(`${MODULE_ID} | renúncia de vantagens sem workflow do midi-qol`);
-  const name = String(motivo ?? "").trim() || game.i18n.localize("NOITE_KARMIC.Boons.Unnamed");
-  const count = Math.max(Math.trunc(Number(quantidade)) || 0, 0);
-  if (count) {
-    workflow.workflowOptions ??= {};
-    const own = (workflow.workflowOptions[MODULE_ID] ??= {});
-    (own[WAIVED_KEY] ??= {})[name] = count;
-  } else {
-    const stored = workflow.workflowOptions?.[MODULE_ID]?.[WAIVED_KEY];
-    if (stored && typeof stored === "object") delete stored[name];
-  }
-  return waivedBoons(workflow).reduce((total, entry) => total + entry.quantidade, 0);
-}
-
-/**
- * Vantagens e desvantagens de um ataque do midi-qol contadas como na rolagem, para macros que rodam antes dela:
- * fontes do rastreador do midi-qol (uma por fonte) e as condições Vantagem e Desvantagem de quem ataca. Sem as
- * renúncias, a tecla de vantagem e as fontes que só o Automated Conditions 5e acrescenta na rolagem.
- * @param {object} workflow  Workflow do midi-qol.
- * @returns {{ vantagens: number, desvantagens: number, fontes: { vantagens: string[], desvantagens: string[] } }}
- */
-export function attackBoons(workflow) {
-  const sources = attackSources(workflow);
-  return {
-    vantagens: boonCount(sources.boons.length + sources.boonStatus),
-    desvantagens: boonCount(sources.banes.length + sources.baneStatus),
-    fontes: sourceLabels(sources)
-  };
 }
 
 /**
@@ -366,8 +286,7 @@ function injectBoonPicker(app, element) {
 
   const sources = [
     ...(info.fontes?.vantagens ?? []).map((s) => `+ ${s}`),
-    ...(info.fontes?.desvantagens ?? []).map((s) => `− ${s}`),
-    ...(info.fontes?.renuncias ?? [])
+    ...(info.fontes?.desvantagens ?? []).map((s) => `− ${s}`)
   ];
   const hint = document.createElement("p");
   hint.classList.add("hint");

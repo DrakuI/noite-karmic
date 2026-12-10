@@ -1,6 +1,6 @@
 /**
  * Dado escondido: três resultados, yin (−1), neutro (0) e yang (+1), como o 1, o 2–19 e o 20 de um d20
- * com as chances mudadas. Só o atributo mexe neste dado.
+ * com as chances mudadas. Só o valor do atributo mexe neste dado.
  *
  * O neutro é máximo no centro (valor 10 com os padrões), onde yin e yang dividem igualmente o resto. A cada
  * ponto longe do centro, para cima ou para baixo, o neutro cai um pouco; o que ele perde vai para o yang
@@ -9,23 +9,28 @@
  * Funções puras: sem dependência do Foundry.
  */
 
-/** Distância ao centro, em atr, em que o neutro vale NEUTRO_LONGE (valor 30 ou −10 com a conversão padrão). */
+/** Distância ao centro, em passos de LARGURA pontos de atributo, em que o neutro vale NEUTRO_LONGE. */
 const DIST_LONGE = 10;
 
+/** Passos do valor de atributo até o centro: positivo acima, negativo abaixo. Sem valor, 0. */
+function stepsFromCenter(score, K) {
+  if (score === null || score === undefined || score === "" || Number.isNaN(Number(score))) return 0;
+  return (Number(score) + (Number(K.VALOR_EXTRA) || 0) - K.CENTRO) / K.LARGURA;
+}
+
 /**
- * Chances do dado escondido, com d = atr − CENTRO:
+ * Chances do dado escondido, com d = (valor + VALOR_EXTRA − CENTRO) / LARGURA:
  *  neutro         = NEUTRO_CENTRO · e^(−k·|d|), com k tal que o neutro vale NEUTRO_LONGE a DIST_LONGE do centro;
  *  lado que perde = (1 − NEUTRO_CENTRO) / 2 · e^(−QUEDA·|d|)  (yin acima do centro, yang abaixo);
  *  lado que ganha = 1 − neutro − lado que perde               (yang acima do centro, yin abaixo).
  * Com NEUTRO_LONGE igual ou acima de NEUTRO_CENTRO, o neutro não cai (k = 0).
  *
- * @param {{ atr: number }} params    Atributo na escala do sistema.
- * @param {Record<string, number>} K  Constantes do dado escondido.
+ * @param {{ score: number|null }} params  Valor do atributo; sem ele, as chances do centro.
+ * @param {Record<string, number>} K       Variáveis do dado escondido.
  * @returns {{ yang: number, yin: number, neutro: number }}
  */
 export function secondDieChances(params, K) {
-  const atr = Number(params?.atr) || 0;
-  const d = atr - K.CENTRO;
+  const d = stepsFromCenter(params?.score, K);
   if (!Number.isFinite(d)) return d > 0 ? { yang: 1, yin: 0, neutro: 0 } : { yang: 0, yin: 1, neutro: 0 };
   const dist = Math.abs(d);
   const center = Math.min(Math.max(Number(K.NEUTRO_CENTRO) || 0, 0), 1);

@@ -16,8 +16,8 @@ export const ROLL_TYPES = Object.freeze(["check", "attack", "concentration", "in
  *  primeiro  — atributo e proficiência saem da fórmula; só o primeiro dado, sem dado escondido;
  *  escondido — fórmula e d20 do dnd5e intactos; só o dado escondido;
  *  off       — fórmula e d20 do dnd5e, sem os dados do Noite.
- * A vantagem e a desvantagem em d6 não dependem do modo: com a configuração `boonsEverywhere` (ligada por
- * padrão) valem em toda rolagem d20; sem ela, só nos modos com o primeiro dado.
+ * A vantagem e a desvantagem em d6 não dependem do modo: com a configuração `boonDice` (ligada por padrão) valem em
+ * toda rolagem d20; sem ela, toda rolagem usa a vantagem do dnd5e.
  */
 export const ROLL_MODES = Object.freeze(["noite", "primeiro", "escondido", "off"]);
 
@@ -105,8 +105,7 @@ export const BOON_LIMIT = Object.freeze({ value: 6, min: 1, max: 10 });
  *  PISO         chance mínima de cada face de 2 a 19, em todos os níveis.
  * Sem proficiência: SEM_PROF_MEDIA, SEM_PROF_ESPALHAMENTO, SEM_PROF_CRITICO e SEM_PROF_FALHA. Entre o nível 0 e o
  * 1 (pau para toda obra no nível 1) os valores ficam entre os dois dados.
- * Chances em %. Padrões: sem proficiência como a proficiência 0 das versões anteriores; nível 1 como a
- * proficiência +2 (9,98); nível 20 com média 17.
+ * Chances em %. Padrões: média 7,48 sem proficiência, 9,98 no nível 1 e 17 no nível 20.
  */
 export const FIRST_DIE_SPECS = Object.freeze({
   NIVEL_EXTRA:           { value: 0,     min: -20, max: 20,  step: 0.5 },
@@ -140,35 +139,29 @@ export const FIRST_DIE_GROUPS = Object.freeze([
 ]);
 
 /**
- * Dado escondido: três resultados, como as faces 20, 2–19 e 1 de um d20. Só o atributo entra.
- * No CENTRO o neutro vale NEUTRO_CENTRO e yin e yang dividem o resto. A cada ponto longe do centro o neutro
- * cai um pouco, até NEUTRO_LONGE a 10 de atr (valor 30 acima, −10 abaixo); o que ele perde vai para o yang
- * acima do centro e para o yin abaixo. O lado contrário cai no ritmo QUEDA. Padrões: valor 10 → 5% / 90% / 5%;
- * valor 30 → 70% de neutro, quase todo o resto yang; valor 1 → 80% de neutro, quase todo o resto yin.
+ * Dado escondido: três resultados, como as faces 20, 2–19 e 1 de um d20. Só o valor do atributo entra.
+ *  VALOR_EXTRA    somado ao valor do atributo;
+ *  CENTRO         valor em que o neutro é o maior (NEUTRO_CENTRO) e yin e yang dividem o resto por igual;
+ *  LARGURA        pontos de atributo por passo da curva: com mais pontos, yin e yang mudam mais devagar;
+ *  NEUTRO_LONGE   chance de neutro a 10 passos do centro (valor 30 ou −10 com os padrões);
+ *  QUEDA          ritmo em que o lado contrário cai a cada passo.
+ * A cada ponto longe do centro o neutro cai um pouco; o que ele perde vai para o yang acima do centro e para o yin
+ * abaixo. Padrões: valor 10 → 5% / 90% / 5%; valor 30 → 70% de neutro, quase todo o resto yang; valor 1 → 80% de
+ * neutro, quase todo o resto yin.
  */
 export const HIDDEN_DIE_SPECS = Object.freeze({
-  CENTRO:        { value: 1,    min: -20,    max: 40,     step: 0.5 },
+  VALOR_EXTRA:   { value: 0,    min: -30,    max: 30,     step: 0.5 },
+  CENTRO:        { value: 10,   min: 0,      max: 30,     step: 0.5 },
+  LARGURA:       { value: 2,    min: 0.1,    max: 10,     step: 0.1 },
   NEUTRO_CENTRO: { value: 0.90, min: 0.0001, max: 0.9999, step: 0.0001, percent: true },
   NEUTRO_LONGE:  { value: 0.70, min: 0.0001, max: 0.9999, step: 0.0001, percent: true },
   QUEDA:         { value: 0.2,  min: 0,      max: 5,      step: 0.01 }
 });
 
-/**
- * Conversão do valor de atributo do D&D para a escala do dado escondido:
- * atr = ATR_REF + (valor do atributo + VALOR_EXTRA − VALOR_REF) / VALOR_POR_ATR, na escala do r.d20$ (valor 10 →
- * atr 1). VALOR_POR_ATR alarga as curvas do dado escondido: com mais pontos por atr, elas mudam mais devagar.
- */
-export const MAPPING_SPECS = Object.freeze({
-  VALOR_EXTRA:   { value: 0,  min: -30, max: 30, step: 0.5 },
-  VALOR_REF:     { value: 10, min: 0,   max: 30, step: 1 },
-  ATR_REF:       { value: 1,  min: -10, max: 20, step: 0.5 },
-  VALOR_POR_ATR: { value: 2,  min: 0.1, max: 10, step: 0.1 }
-});
-
-/** Grupos das variáveis do dado escondido, na ordem da janela: [configuração, specs, chaves]. */
+/** Grupos das variáveis do dado escondido, na ordem da janela. */
 export const HIDDEN_DIE_GROUPS = Object.freeze([
-  ["atributo", "mapping", ["VALOR_EXTRA", "VALOR_POR_ATR", "VALOR_REF", "ATR_REF"]],
-  ["chances", "hiddenDie", ["CENTRO", "NEUTRO_CENTRO", "NEUTRO_LONGE", "QUEDA"]]
+  ["atributo", ["VALOR_EXTRA", "CENTRO", "LARGURA"]],
+  ["chances", ["NEUTRO_CENTRO", "NEUTRO_LONGE", "QUEDA"]]
 ]);
 
 /** Valores padrão de uma tabela de constantes, no formato salvo nas configurações. */

@@ -1,12 +1,13 @@
 /**
  * Testes fora do Foundry: motor do primeiro dado (variáveis por nível), nível no dado pela proficiência,
- * dado escondido, preparação das rolagens, contagem das fontes e termo dos dados de vantagem.
+ * dado escondido, preparação das rolagens, vantagem em d6 ligada e desligada, contagem das fontes, termo dos dados
+ * de vantagem, simulador e textos.
  * Uso: node --test dev/testes.mjs
  */
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -53,12 +54,13 @@ globalThis.foundry = {
 };
 globalThis.Number.isNumeric ??= (v) => v !== "" && Number.isFinite(Number(v));
 globalThis.game = {
-  i18n: { localize: (k) => k, format: (k, d) => `${k} ${JSON.stringify(d)}` },
+  i18n: { lang: "pt-BR", localize: (k) => k, format: (k, d) => `${k} ${JSON.stringify(d)}` },
   settings: { get: (mod, chave) => { if (!configuracoes.has(chave)) throw new Error("não registrada"); return configuracoes.get(chave); } },
   modules: new Map(),
   system: { utils: { areKeysPressed: () => false } }
 };
 globalThis.fromUuidSync = () => null;
+globalThis.CONFIG = { DND5E: { abilities: { str: { label: "Força", abbreviation: "for" } } } };
 
 const constantes = await import("../scripts/constants.mjs");
 const motor = await import("../scripts/engine/index.mjs");
@@ -67,8 +69,11 @@ const vantagens = await import("../scripts/dnd5e/boons.mjs");
 const fontes = await import("../scripts/dnd5e/sources.mjs");
 const resultado = await import("../scripts/dnd5e/result.mjs");
 const janelas = await import("../scripts/apps/config-app.mjs");
+const simulador = await import("../scripts/apps/simulator-app.mjs");
+const chat = await import("../scripts/chat/render.mjs");
+const opcoes = await import("../scripts/settings.mjs");
 
-const { MODULE_ID, EXTRA_SOURCES, DEATH_TYPE, FIRST_DIE_SPECS, MAPPING_SPECS, HIDDEN_DIE_SPECS, specDefaults, sanitizeSpecs } = constantes;
+const { MODULE_ID, EXTRA_SOURCES, DEATH_TYPE, FIRST_DIE_SPECS, HIDDEN_DIE_SPECS, specDefaults, sanitizeSpecs } = constantes;
 const AC5E = "automated-conditions-5e";
 const PADRAO = specDefaults(FIRST_DIE_SPECS);
 
@@ -80,8 +85,8 @@ function media(indice, P = PADRAO) {
   return { media: soma, p20: pmf[20], p1: pmf[1], pmf, ajustada, row };
 }
 
-/** Tabela padrão da 1.9.0 (médias, 20 e 1 por linha), que as variáveis padrão reproduzem. */
-function linhaDa190(i) {
+/** Média, 20 e 1 que as variáveis padrão dão em cada nível. */
+function linhaPadrao(i) {
   const r2 = (x) => Math.round(x * 100) / 100;
   if (i <= 0) return { media: 7.48, d20: 0.37, d1: 6.46 };
   if (i > 20) return { media: r2(17 + 0.1 * (i - 20)), d20: 1.87, d1: 0.1 };
@@ -97,13 +102,13 @@ function rolagemFalsa(opcoes = {}, extras = []) {
   return roll;
 }
 
-test("primeiro dado: as variáveis padrão dão o dado da 1.9 e cada nível sai com a média dele", () => {
+test("primeiro dado: as variáveis padrão dão a tabela padrão e cada nível sai com a média dele", () => {
   let anterior = -Infinity;
   for (let i = 0; i <= 26; i++) {
     const m = media(i);
-    const antiga = linhaDa190(i);
+    const padrao = linhaPadrao(i);
     for (const chave of ["media", "d20", "d1"]) {
-      assert.ok(Math.abs(m.row[chave] - antiga[chave]) < 0.0051, `nível ${i}, ${chave}: ${m.row[chave]} × ${antiga[chave]}`);
+      assert.ok(Math.abs(m.row[chave] - padrao[chave]) < 0.0051, `nível ${i}, ${chave}: ${m.row[chave]} × ${padrao[chave]}`);
     }
     assert.ok(Math.abs(m.media - m.row.media) < 1e-6, `nível ${i}: ${m.media}`);
     assert.ok(Math.abs(m.p20 - m.row.d20 / 100) < 1e-12 && Math.abs(m.p1 - m.row.d1 / 100) < 1e-12, `nível ${i}`);
@@ -169,21 +174,36 @@ test("primeiro dado: cada variável mexe no que diz", () => {
   assert.deepEqual([limpa.NIVEL_EXTRA, limpa.CURVA_MEDIA, limpa.PISO, limpa.MEDIA_NIVEL_1], [0, 5, 0.725, 9.98]);
 });
 
-test("dado escondido: somado ao valor e porcentagens da janela", () => {
-  const mapa = specDefaults(MAPPING_SPECS);
-  assert.equal(motor.scoreToAtr(14, { ...mapa, VALOR_EXTRA: 2 }), motor.scoreToAtr(16, mapa));
-  assert.equal(motor.scoreToAtr(10, mapa), 1);
-  const grupos = [
-    { id: "a", setting: "mapping", specs: MAPPING_SPECS, keys: ["VALOR_EXTRA"] },
-    { id: "b", setting: "hiddenDie", specs: HIDDEN_DIE_SPECS, keys: ["NEUTRO_CENTRO"] }
-  ];
-  const valores = janelas.valuesFromForm(grupos, { "mapping.VALOR_EXTRA": 2, "hiddenDie.NEUTRO_CENTRO": 85, "hiddenDie.CENTRO": null });
-  assert.equal(valores.mapping.VALOR_EXTRA, 2);
-  assert.equal(valores.mapping.VALOR_REF, 10);
-  assert.ok(Math.abs(valores.hiddenDie.NEUTRO_CENTRO - 0.85) < 1e-12);
-  assert.equal(valores.hiddenDie.CENTRO, 1);
-  const chances = motor.secondDieChances({ atr: 1 }, valores.hiddenDie);
-  assert.ok(Math.abs(chances.neutro - 0.85) < 1e-12 && Math.abs(chances.yang - 0.075) < 1e-12);
+test("dado escondido: chances por valor de atributo", () => {
+  const K = specDefaults(HIDDEN_DIE_SPECS);
+  const chances = (score, mudancas = {}) => motor.secondDieChances({ score }, { ...K, ...mudancas });
+  // [valor, yang, yin] em %, com as variáveis padrão.
+  for (const [valor, yang, yin] of [[1, 2.03, 17.59], [8, 4.09, 8.14], [10, 5, 5], [12, 8.14, 4.09], [16, 13.79, 2.74], [20, 18.79, 1.84], [30, 29.32, 0.68]]) {
+    const c = chances(valor);
+    assert.ok(Math.abs(100 * c.yang - yang) < 0.006 && Math.abs(100 * c.yin - yin) < 0.006, `valor ${valor}: ${c.yang}, ${c.yin}`);
+    assert.ok(Math.abs(c.yang + c.yin + c.neutro - 1) < 1e-12);
+  }
+  for (let v = -10; v < 40; v++) assert.ok(chances(v + 1).yang > chances(v).yang && chances(v + 1).yin < chances(v).yin, `valor ${v}`);
+  assert.deepEqual(chances(14, { VALOR_EXTRA: 2 }), chances(16));
+  assert.deepEqual(chances(14, { CENTRO: 14 }), chances(10));
+  assert.deepEqual(chances(18, { LARGURA: 4 }), chances(14));
+  // Sem valor de atributo: as chances do centro. Zero é um valor como os outros.
+  for (const vazio of [null, undefined, "", NaN]) assert.deepEqual(chances(vazio), chances(10));
+  assert.ok(chances(0).yin > chances(1).yin);
+  assert.deepEqual(motor.secondDieChances(undefined, K), chances(10));
+  assert.deepEqual([chances(Infinity).yang, chances(-Infinity).yin], [1, 1]);
+});
+
+test("janela do dado escondido: porcentagens e campos vazios", () => {
+  const grupos = constantes.HIDDEN_DIE_GROUPS.map(([id, keys]) => ({ id, setting: "hiddenDie", specs: HIDDEN_DIE_SPECS, keys }));
+  assert.deepEqual(grupos.flatMap((g) => g.keys).sort(), Object.keys(HIDDEN_DIE_SPECS).sort(), "toda variável está num grupo");
+  const { hiddenDie } = janelas.valuesFromForm(grupos, { "hiddenDie.VALOR_EXTRA": 2, "hiddenDie.NEUTRO_CENTRO": 85, "hiddenDie.CENTRO": null });
+  assert.deepEqual([hiddenDie.VALOR_EXTRA, hiddenDie.CENTRO, hiddenDie.LARGURA], [2, 10, 2]);
+  assert.ok(Math.abs(hiddenDie.NEUTRO_CENTRO - 0.85) < 1e-12);
+  const c = motor.secondDieChances({ score: 8 }, hiddenDie);
+  assert.ok(Math.abs(c.neutro - 0.85) < 1e-12 && Math.abs(c.yang - 0.075) < 1e-12);
+  const primeiro = constantes.FIRST_DIE_GROUPS.flatMap(([, keys]) => keys);
+  assert.deepEqual(primeiro.sort(), Object.keys(FIRST_DIE_SPECS).sort());
 });
 
 test("nível no dado: tipo de proficiência, personagens e NPCs", () => {
@@ -195,7 +215,6 @@ test("nível no dado: tipo de proficiência, personagens e NPCs", () => {
   assert.equal(motor.levelIndex({ level: 20, pb: 6, kind: "especialista" }), 26);
   assert.equal(motor.levelIndex({ level: 0.25, pb: 2, kind: "proficiente" }), 1, "ND 1/4 vale nível 1");
   assert.equal(motor.levelIndex({ level: 30, pb: 9, kind: "especialista" }), 29, "ND 30 fica no 20, mais o bônus 9");
-  assert.deepEqual([0, 3, 4.5, 9, 18].map(motor.legacyIndex), [0, 1, 5, 17, 26]);
   assert.deepEqual([1, 4, 5, 9, 13, 17, 20].map(motor.proficiencyBonus), [2, 2, 3, 4, 5, 6, 6]);
 
   const personagem = (nivel, pb) => ({ type: "character", system: { details: { level: nivel }, attributes: { prof: pb } } });
@@ -213,64 +232,6 @@ test("nível no dado: tipo de proficiência, personagens e NPCs", () => {
   // Ator sem nível nem ND: o primeiro nível da faixa do bônus de proficiência dele (ou da rolagem).
   assert.deepEqual(resumo(preparo.levelInfo({ system: { attributes: { prof: 4 } } }, 4)), [9, "proficiente", 9, false]);
   assert.deepEqual(resumo(preparo.levelInfo(null, 2)), [1, "proficiente", 1, false]);
-});
-
-test("id anterior: opções das rolagens antigas, configurações de cliente e do mundo", async () => {
-  const { LEGACY_ID, aliasLegacyRoll, migrateClientSettings, migrateWorldSettings } = await import("../scripts/legacy.mjs");
-
-  // Rolagem gravada sob o id anterior: opções na rolagem, no d20 e num termo dentro de um PoolTerm.
-  const antiga = { level: 2, yy: 1 };
-  const roll = {
-    options: { [LEGACY_ID]: antiga },
-    terms: [{ options: { [LEGACY_ID]: { uid: "a" } } }, { options: {}, rolls: [{ options: {}, terms: [{ options: { [LEGACY_ID]: { boon: 1 } } }] }] }]
-  };
-  aliasLegacyRoll(roll);
-  assert.equal(roll.options[MODULE_ID], antiga);
-  assert.deepEqual(roll.terms[0].options[MODULE_ID], { uid: "a" });
-  assert.deepEqual(roll.terms[1].rolls[0].terms[0].options[MODULE_ID], { boon: 1 });
-  assert.equal(Object.hasOwn(roll.terms[1].options, MODULE_ID), false);
-  const atual = { options: { [LEGACY_ID]: { level: 1 }, [MODULE_ID]: { level: 3 } } };
-  aliasLegacyRoll(atual);
-  assert.equal(atual.options[MODULE_ID].level, 3, "o id atual não é sobrescrito");
-
-  // Configurações: só as do módulo, só o que o id atual ainda não tem.
-  const registrada = (key, scope, namespace = MODULE_ID) => [`${namespace}.${key}`, { key, namespace, scope }];
-  const registradas = new Map([
-    registrada("soundVolume", "client"), registrada("tooltipDetails", "client"),
-    registrada("boonLimit", "world"), registrada("soundMajor", "world"), registrada("ladder", "world"),
-    registrada("enabled", "world", "outro")
-  ]);
-  const local = new Map([[`${LEGACY_ID}.soundVolume`, "1"], [`${LEGACY_ID}.tooltipDetails`, "false"], [`${MODULE_ID}.tooltipDetails`, "true"]]);
-  const cliente = { getItem: (k) => (local.has(k) ? local.get(k) : null), setItem: (k, v) => local.set(k, v) };
-  const doc = (key, value, user = null) => ({ key, user, _source: { value: JSON.stringify(value) } });
-  const mundo = [
-    doc(`${LEGACY_ID}.boonLimit`, 4), doc(`${LEGACY_ID}.soundMajor`, "sons/maior.mp3"), doc(`${LEGACY_ID}.ladder`, false),
-    doc(`${MODULE_ID}.ladder`, true), doc(`${LEGACY_ID}.enabled`, false)
-  ];
-  const gravadas = [];
-  const antes = { settings: game.settings, users: game.users };
-  game.settings = {
-    ...antes.settings,
-    settings: registradas,
-    storage: new Map([["client", cliente], ["world", mundo]]),
-    set: async (ns, chave, valor) => { gravadas.push([ns, chave, valor]); }
-  };
-  try {
-    migrateClientSettings();
-    assert.equal(local.get(`${MODULE_ID}.soundVolume`), "1");
-    assert.equal(local.get(`${MODULE_ID}.tooltipDetails`), "true", "o valor do id atual fica");
-
-    game.users = { activeGM: { isSelf: false } };
-    await migrateWorldSettings();
-    assert.deepEqual(gravadas, [], "só o GM ativo grava");
-
-    game.users = { activeGM: { isSelf: true } };
-    await migrateWorldSettings();
-    assert.deepEqual(gravadas, [[MODULE_ID, "boonLimit", 4], [MODULE_ID, "soundMajor", "sons/maior.mp3"]]);
-  } finally {
-    game.settings = antes.settings;
-    game.users = antes.users;
-  }
 });
 
 test("tipo da rolagem pelos nomes de gancho", () => {
@@ -293,7 +254,7 @@ test("preparação: os dados do Noite seguem o modo; a vantagem em d6 vale em to
   let info = preparo.prepareRollConfig(config, { type: "attack", actor: ator });
   assert.deepEqual(config.parts, ["@bonus"]);
   assert.deepEqual({ first: info.first, hidden: info.hidden, boons: info.boons, mode: info.mode }, { first: true, hidden: true, boons: true, mode: "noite" });
-  assert.deepEqual(info.params, { atr: 4, indice: 1 });
+  assert.deepEqual(info.params, { score: 16, indice: 1 });
   assert.deepEqual([info.nivel.tipo, info.nivel.nivel], ["proficiente", 1]);
   assert.equal(config.options[MODULE_ID], info);
   // Idempotente: a mesma preparação de novo.
@@ -316,21 +277,8 @@ test("preparação: os dados do Noite seguem o modo; a vantagem em d6 vale em to
   assert.deepEqual(config.parts, ["@mod", "@prof"]);
   assert.deepEqual({ first: info.first, hidden: info.hidden, boons: info.boons }, { first: false, hidden: true, boons: true });
 
-  // Com a configuração desligada: só as rolagens com o primeiro dado têm vantagens em d6.
-  configuracoes.set("boonsEverywhere", false);
-  assert.equal(preparo.prepareRollConfig({ parts: ["@mod"], data: dados(), options: {} }, { type: "initiative", actor: ator }), null);
-  assert.equal(preparo.prepareRollConfig({ parts: ["5"], data: dados(), options: {} }, { type: "attack", actor: ator }), null);
-  assert.equal(preparo.prepareRollConfig({ parts: [], data: dados(), options: {} }, { type: DEATH_TYPE, actor: ator }), null);
-  info = preparo.prepareRollConfig({ parts: ["@mod", "@prof"], data: dados(), options: {} }, { type: "skill", actor: ator });
-  assert.deepEqual({ first: info.first, hidden: info.hidden, boons: info.boons }, { first: false, hidden: true, boons: false });
-  info = preparo.prepareRollConfig({ parts: ["@mod", "@prof"], data: dados(), options: {} }, { type: "save", actor: ator });
-  assert.deepEqual({ first: info.first, boons: info.boons }, { first: true, boons: true });
-  assert.equal(preparo.usesBoonDice("initiative"), false);
-  assert.equal(preparo.usesBoonDice("save"), true);
-  configuracoes.delete("boonsEverywhere");
   configuracoes.delete("rollTypes");
-  assert.equal(preparo.usesBoonDice("initiative"), true);
-  assert.equal(preparo.usesBoonDice(DEATH_TYPE), true);
+  for (const type of ["initiative", "save", DEATH_TYPE]) assert.equal(preparo.usesBoonDice(type), true, type);
   assert.equal(preparo.usesBoonDice(null), false);
 
   // Ficam como estão: iniciativa fixa, dado trocado, ator fora do sistema, módulo desligado, rolagem que não é d20.
@@ -350,13 +298,149 @@ test("preparação: os dados do Noite seguem o modo; a vantagem em d6 vale em to
   configuracoes.delete("enabled");
 });
 
-test("preparações de versões anteriores: as vantagens em d6 seguem o primeiro dado", () => {
-  assert.equal(vantagens.usesBoons({ first: true, hidden: true, params: { atr: 1, mst: 3 } }), true);
-  assert.equal(vantagens.usesBoons({ first: false, hidden: true, params: { atr: 1, mst: 3 } }), false);
-  assert.equal(vantagens.usesBoons({ first: true }), false);
+test("vantagem em d6 desligada: nenhuma rolagem usa d6 e os dados do Noite continuam", () => {
+  configuracoes.clear();
+  assert.equal(opcoes.boonDice(), true, "ligada por padrão");
+  assert.equal(opcoes.useBoonStatuses(), true);
+  configuracoes.set("boonDice", false);
+  assert.equal(opcoes.useBoonStatuses(), false, "sem d6, as condições não entram");
+  const ator = { uuid: "Actor.a", system: { abilities: { str: { value: 16 } } }, hasPlayerOwner: true };
+  const dados = () => ({ mod: 3, prof: 2, abilities: { str: { value: 16 } }, roll: { ability: "str" } });
+
+  // Rolagens sem os dados do Noite ficam intactas, sem preparação.
+  for (const [type, parts] of [["initiative", ["@mod"]], ["concentration", ["@mod", "@prof"]], ["attack", ["5"]], [DEATH_TYPE, []]]) {
+    const config = { parts: [...parts], data: dados(), options: {} };
+    assert.equal(preparo.prepareRollConfig(config, { type, actor: ator }), null, type);
+    assert.deepEqual([config.parts, config.options], [parts, {}], type);
+    assert.equal(preparo.usesBoonDice(type), false, type);
+  }
+  // As outras são moldadas, mas a vantagem é a do dnd5e: nada é contado e a tecla não abre a janela.
+  const config = { parts: ["@mod", "@prof"], data: dados(), options: { advantage: true } };
+  const info = preparo.prepareRollConfig(config, { type: "save", actor: ator });
+  assert.deepEqual([config.parts, info.first, info.hidden, info.boons, vantagens.usesBoons(info)], [[], true, true, false, false]);
+  vantagens.assignBoons(info, { config, actor: ator });
+  vantagens.deferBoons(info, ator);
+  assert.equal("vantagens" in info || "tardia" in info, false);
+  const dialogo = {};
+  game.system.utils.areKeysPressed = (evento, acao) => acao === "skipDialogAdvantage";
+  preparo.markBoonKey({ hookNames: ["savingThrow", "d20Test"], subject: ator }, dialogo);
+  assert.deepEqual(dialogo, {});
+  configuracoes.delete("boonDice");
+  preparo.markBoonKey({ hookNames: ["savingThrow", "d20Test"], subject: ator }, dialogo);
+  assert.deepEqual(dialogo, { configure: true });
+  game.system.utils.areKeysPressed = () => false;
+
+  // Os dois d20 da vantagem do dnd5e: o que ficou é o que conta, sem linha de vantagens.
+  const d20 = new Die({ number: 2, faces: 20, modifiers: ["kh"], results: [{ result: 4, active: false, discarded: true }, { result: 20, active: true }], options: { [MODULE_ID]: { yy: 1, chances: {} } } });
+  const lido = resultado.readRollResult({ _evaluated: true, terms: [d20], d20, options: { [MODULE_ID]: info } });
+  assert.deepEqual([lido.face, lido.level, lido.boon], [20, 3, null]);
+  for (const outro of [null, {}, { boons: false }, { first: true, params: {} }]) assert.equal(vantagens.usesBoons(outro), false);
   assert.equal(vantagens.usesBoons({ first: false, boons: true }), true);
-  assert.equal(vantagens.usesBoons({ first: true, boons: false, params: {} }), false);
-  assert.equal(vantagens.usesBoons(null), false);
+});
+
+test("patches do d20: em d6 a vantagem sai do dado; sem d6 ela fica, e cada d20 sai moldado", async () => {
+  configuracoes.clear();
+  const { registerDicePatches } = await import("../scripts/dnd5e/dice.mjs");
+  const patches = new Map();
+  globalThis.libWrapper = { register: (modulo, alvo, fn) => patches.set(alvo.split(".").at(-1), fn) };
+  registerDicePatches();
+  assert.deepEqual([...patches.keys()], ["configureModifiers", "mapRandomFace", "evaluate"]);
+  const montar = (extra) => {
+    const roll = rolagemFalsa({ advantageMode: 1, [MODULE_ID]: { first: true, hidden: true, params: { score: 20, indice: 20 }, ...extra } });
+    patches.get("configureModifiers").call(roll, () => roll.d20.modifiers.push("adv"));
+    return roll;
+  };
+  const comD6 = montar({ boons: true, vantagens: 2, desvantagens: 1 });
+  assert.deepEqual([comD6.d20.modifiers, comD6.terms[1].operator, comD6.terms[2].number, comD6.terms[2].faces], [[], "+", 1, 6]);
+  const semD6 = montar({ boons: false });
+  assert.deepEqual([semD6.d20.modifiers, semD6.terms.length, semD6.options.advantageMode], [["adv"], 1, 1]);
+
+  // Toda face sorteada no d20 passa pela curva do nível; um d20 sem preparação fica com a face do Foundry.
+  const face = (die, u) => patches.get("mapRandomFace").call(die, (x) => Math.ceil((1 - x) * 20), u);
+  for (const roll of [comD6, semD6]) {
+    let altas = 0;
+    for (let i = 0; i < 2000; i++) altas += face(roll.d20, (i + 0.5) / 2000) >= 15 ? 1 : 0;
+    assert.ok(Math.abs(altas / 2000 - motor.chanceAtLeast(media(20).pmf, [15])[0].chance) < 0.002, String(altas));
+  }
+  assert.equal(face(new Die({ faces: 20 }), 0.5), 10);
+  assert.equal(face(new Die({ faces: 20, options: { [MODULE_ID]: { first: false, params: {} } } }), 0.5), 10);
+
+  // O dado escondido sai na avaliação, com as chances do valor do atributo, uma vez por avaliação.
+  foundry.utils.randomID = () => "id";
+  for (const [u, yy] of [[0, -1], [0.5, 0], [0.999, 1]]) {
+    CONFIG.Dice = { randomUniform: () => u };
+    for (const roll of [comD6, semD6]) {
+      roll._evaluated = true;
+      await patches.get("evaluate").call(roll, async () => roll, {});
+      const gravado = roll.d20.options[MODULE_ID];
+      assert.equal(gravado.yy, yy, `u ${u}`);
+      assert.ok(Math.abs(gravado.chances.yang - 0.1879) < 1e-4);
+    }
+  }
+});
+
+test("d20 que fica entre dois: o maior, o menor ou ele mesmo", () => {
+  const liso = new Float64Array(21).fill(0.05); liso[0] = 0;
+  const maior = motor.keptDistribution(liso, 1);
+  const menor = motor.keptDistribution(liso, -1);
+  for (let f = 1; f <= 20; f++) {
+    assert.ok(Math.abs(maior[f] - (2 * f - 1) / 400) < 1e-12, `face ${f}`);
+    assert.ok(Math.abs(menor[f] - (2 * (21 - f) - 1) / 400) < 1e-12, `face ${f}`);
+  }
+  assert.equal(motor.keptDistribution(liso, 0), liso);
+  const { pmf } = motor.firstDieDistribution(5, PADRAO);
+  for (const lado of [1, -1]) assert.ok(Math.abs([...motor.keptDistribution(pmf, lado)].reduce((s, x) => s + x, 0) - 1) < 1e-9);
+});
+
+test("simulador: vantagem em d6 e vantagem do dnd5e", () => {
+  configuracoes.clear();
+  const base = { score: 16, nivel: 5, tipo: "proficiente" };
+  const cd = (estado, alvo) => Number.parseFloat(simulador.simulate({ ...base, ...estado }).dcs.find((x) => x.target === alvo).value.replace(",", "."));
+  const { pmf } = motor.firstDieDistribution(5, PADRAO);
+  const chance = (dist, alvo) => 100 * motor.chanceAtLeast(dist, [alvo])[0].chance;
+  // Em d6: o limite é o configurado, e a diferença soma ao total sem mexer no d20.
+  let s = simulador.simulate({ ...base, adv: 9, dis: 1 });
+  assert.deepEqual([s.state.adv, s.state.dis, s.boonsHint], [6, 1, "NOITE_KARMIC.Simulator.BoonsHint"]);
+  assert.match(s.boons, /BoonUp \{"count":5/);
+  assert.equal(s.first[1].value, simulador.simulate(base).first[1].value);
+  // Do dnd5e: uma de cada lado, e o 20 e o 1 mudam com a vantagem.
+  configuracoes.set("boonDice", false);
+  s = simulador.simulate({ ...base, adv: 9 });
+  assert.deepEqual([s.state.adv, s.boons, s.boonsHint], [1, "NOITE_KARMIC.Simulator.BoonUpD20", ""]);
+  assert.ok(Math.abs(cd({ adv: 1 }, 15) - chance(motor.keptDistribution(pmf, 1), 15)) < 0.006);
+  assert.ok(Math.abs(cd({ dis: 1 }, 10) - chance(motor.keptDistribution(pmf, -1), 10)) < 0.006);
+  assert.ok(Math.abs(cd({ adv: 1, dis: 1 }, 10) - chance(pmf, 10)) < 0.006);
+  assert.notEqual(s.first[1].value, simulador.simulate(base).first[1].value);
+  configuracoes.clear();
+  assert.equal(simulador.simulate({ ...base, tipo: "nenhuma" }).head, "NOITE_KARMIC.FirstDie.HeadNone");
+});
+
+test("mouse em cima do selo: só o atributo e o nível", () => {
+  const D = "NOITE_KARMIC.Details.";
+  const textos = JSON.parse(ler("lang", "pt-BR.json")).NOITE_KARMIC.Details;
+  const antes = game.i18n;
+  const ler18n = (k) => (k.startsWith(D) ? textos[k.slice(D.length)] : k);
+  game.i18n = { lang: "pt-BR", localize: ler18n, format: (k, d) => ler18n(k).replace(/\{(\w+)\}/g, (_, x) => d[x]) };
+  const nivel = (extra) => ({ indice: 5, nivel: 5, bruto: 5, tipo: "proficiente", pb: 3, nd: false, extra: 0, fracao: 0.5, vezesProf: 1, ...extra });
+  const texto = (extra) => chat.attributeText({ first: true, hidden: true, ability: "str", score: 16, nivel: nivel(), ...extra });
+  try {
+    assert.equal(texto(), "FOR 16, nível 5");
+    assert.equal(texto({ nivel: nivel({ tipo: "especialista" }) }), "FOR 16, nível 5 + prof 3");
+    assert.equal(texto({ nivel: nivel({ tipo: "metade" }) }), "FOR 16, nível 5 ÷ 2");
+    assert.equal(texto({ nivel: nivel({ tipo: "nenhuma" }) }), "FOR 16, sem proficiência");
+    assert.equal(texto({ nivel: nivel({ nd: true, bruto: 0.25, nivel: 1 }) }), "FOR 16, ND 1/4");
+    assert.equal(texto({ first: false, nivel: null }), "FOR 16");
+    assert.equal(texto({ hidden: false }), "nível 5");
+    assert.equal(texto({ first: false, hidden: false, nivel: null }), "");
+
+    // No selo, é o único texto que aparece.
+    globalThis.document = { createElement: () => ({ dataset: {}, classList: { add() {} }, append() {} }) };
+    const selo = chat.buildBadge({ level: 1, info: { first: true, hidden: true, ability: "str", score: 16, nivel: nivel() } }, null);
+    assert.deepEqual({ ...selo.dataset }, { level: "1", tooltipText: "FOR 16, nível 5" });
+  } finally {
+    game.i18n = antes;
+    delete globalThis.document;
+  }
 });
 
 test("fontes: uma por nome, das listas do AC5e, do rastreador do midi-qol e das nomeadas na rolagem", () => {
@@ -385,7 +469,7 @@ test("fontes: uma por nome, das listas do AC5e, do rastreador do midi-qol e das 
   game.modules.delete("midi-qol");
 
   // Sem o AC5e, o rastreador do ataque do midi-qol.
-  const workflow = { attackRollModifierTracker: { attribution: { ADV: { "noite-condicoes.flanco.1": "Flanco 1", "noite-condicoes.flanco.2": "Flanco 2", keyPress: "Keypress" }, DIS: {} } } };
+  const workflow = { attackRollModifierTracker: { attribution: { ADV: { "outro-modulo.flanco.1": "Flanco 1", "outro-modulo.flanco.2": "Flanco 2", keyPress: "Keypress" }, DIS: {} } } };
   s = fontes.rollSources({ process: { workflow }, config: { options: {} } });
   assert.deepEqual([s.boons, s.banes], [["Flanco 1", "Flanco 2"], []]);
 
@@ -477,7 +561,7 @@ test("termo refeito da fórmula (Roll#clone): reconhecido pelo lugar e pela cont
   assert.deepEqual(vantagens.boonTerm(roll), { term: pool, index: 2 });
   const lido = resultado.readBoonOnly(roll);
   assert.deepEqual(lido.boon, { sign: -1, count: 2, value: 5, vantagens: 0, desvantagens: 2 });
-  assert.deepEqual(lido.sources, { vantagens: [], desvantagens: ["Core flags", "Cego"], renuncias: [] });
+  assert.deepEqual(lido.sources, { vantagens: [], desvantagens: ["Core flags", "Cego"] });
   // Outro dado no mesmo lugar não é confundido: sinal, quantidade, faces e modificador têm de bater.
   for (const outro of [
     [new OperatorTerm({ operator: "+" }), pool],
@@ -507,17 +591,29 @@ test("idiomas: as mesmas chaves, e as do código existem", () => {
   const pt = plano(JSON.parse(ler("lang", "pt-BR.json")));
   const en = plano(JSON.parse(ler("lang", "en.json")));
   assert.deepEqual([...pt].sort(), [...en].sort());
-  for (const chave of ["NOITE_KARMIC.Settings.BoonsEverywhere.Name", "NOITE_KARMIC.Settings.BoonsEverywhere.Hint", "NOITE_KARMIC.Boons.Unnamed", "NOITE_KARMIC.Details.Boons"]) {
-    assert.ok(pt.includes(chave), chave);
-  }
   const manifesto = JSON.parse(ler("module.json"));
   assert.equal(manifesto.id, MODULE_ID);
   assert.ok(manifesto.download.endsWith(`/releases/download/v${manifesto.version}/module.zip`), manifesto.download);
   for (const arquivo of [...manifesto.esmodules, ...manifesto.styles, ...manifesto.languages.map((l) => l.path), manifesto.license]) {
     assert.ok(ler(arquivo).length > 0, arquivo);
   }
-  for (const chave of ["NOITE_KARMIC.FirstDie.Title", "NOITE_KARMIC.HiddenDie.Title", "NOITE_KARMIC.Kind.especialista", "NOITE_KARMIC.Details.LevelFraction", "NOITE_KARMIC.Settings.FirstDieMenu.Name", "NOITE_KARMIC.Settings.HiddenDieMenu.Name", "NOITE_KARMIC.Const.NIVEL_EXTRA.Label", "NOITE_KARMIC.Const.VALOR_EXTRA.Hint"]) {
-    assert.ok(pt.includes(chave), chave);
+
+  // Chaves citadas no código: inteiras, ou até o primeiro `${...}`, que vale por qualquer final.
+  const arquivos = (pasta) => readdirSync(join(RAIZ, pasta)).flatMap((nome) => {
+    const caminho = join(pasta, nome);
+    return statSync(join(RAIZ, caminho)).isDirectory() ? arquivos(caminho) : [caminho];
+  });
+  const citadas = new Set();
+  for (const arquivo of [...arquivos("scripts"), ...arquivos("templates")]) {
+    for (const [, chave] of ler(arquivo).matchAll(/["`](NOITE_KARMIC\.[^"`]*)["`]/g)) citadas.add(chave);
   }
-  for (const velha of ["NOITE_KARMIC.Const.T_PISO", "NOITE_KARMIC.Levels.Title", "NOITE_KARMIC.Settings.ConfigMenu.Name", "NOITE_KARMIC.Simulator.Prof"]) assert.ok(!pt.includes(velha), velha);
+  const usada = new Set();
+  for (const chave of citadas) {
+    const partes = chave.split(/\$\{[^}]*\}/).map((x) => x.replace(/[.*+?^$()|[\]\\]/g, "\\$&"));
+    const padrao = new RegExp(`^${partes.join("[^.]+")}$`);
+    const achadas = en.filter((k) => padrao.test(k));
+    assert.ok(achadas.length, `o código cita ${chave}, que não existe`);
+    for (const k of achadas) usada.add(k);
+  }
+  assert.deepEqual(en.filter((k) => !usada.has(k)), [], "textos que o código não usa");
 });

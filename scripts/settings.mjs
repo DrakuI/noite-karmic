@@ -4,7 +4,7 @@
 
 import {
   MODULE_ID, ROLL_TYPES, ROLL_MODES, ROLL_TYPE_DEFAULTS, EFFECT_SOUNDS, EFFECT_MACROS, BOON_LIMIT,
-  FIRST_DIE_SPECS, HIDDEN_DIE_SPECS, MAPPING_SPECS, specDefaults, sanitizeSpecs
+  FIRST_DIE_SPECS, HIDDEN_DIE_SPECS, specDefaults, sanitizeSpecs
 } from "./constants.mjs";
 
 export const ACTOR_SCOPES = Object.freeze(["all", "players", "npcs"]);
@@ -28,13 +28,15 @@ export function registerSettings({ RollTypesApp, EffectsApp, FirstDieApp, Hidden
     default: true
   });
 
-  register("ladder", {
-    name: "NOITE_KARMIC.Settings.Ladder.Name",
-    hint: "NOITE_KARMIC.Settings.Ladder.Hint",
+  // As condições Vantagem e Desvantagem, que dependem dela, só entram no `init`: mudar recarrega o mundo.
+  register("boonDice", {
+    name: "NOITE_KARMIC.Settings.BoonDice.Name",
+    hint: "NOITE_KARMIC.Settings.BoonDice.Hint",
     scope: "world",
     config: true,
     type: Boolean,
-    default: true
+    default: true,
+    requiresReload: true
   });
 
   register("boonLimit", {
@@ -47,15 +49,6 @@ export function registerSettings({ RollTypesApp, EffectsApp, FirstDieApp, Hidden
     default: BOON_LIMIT.value
   });
 
-  register("boonsEverywhere", {
-    name: "NOITE_KARMIC.Settings.BoonsEverywhere.Name",
-    hint: "NOITE_KARMIC.Settings.BoonsEverywhere.Hint",
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: true
-  });
-
   register("boonStatuses", {
     name: "NOITE_KARMIC.Settings.BoonStatuses.Name",
     hint: "NOITE_KARMIC.Settings.BoonStatuses.Hint",
@@ -64,6 +57,15 @@ export function registerSettings({ RollTypesApp, EffectsApp, FirstDieApp, Hidden
     type: Boolean,
     default: true,
     requiresReload: true
+  });
+
+  register("ladder", {
+    name: "NOITE_KARMIC.Settings.Ladder.Name",
+    hint: "NOITE_KARMIC.Settings.Ladder.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true
   });
 
   register("tooltipDetails", {
@@ -78,7 +80,6 @@ export function registerSettings({ RollTypesApp, EffectsApp, FirstDieApp, Hidden
   // Editadas pelos menus, fora da lista padrão.
   register("rollTypes", { scope: "world", config: false, type: Object, default: { ...ROLL_TYPE_DEFAULTS } });
   register("actorScope", { scope: "world", config: false, type: String, default: "all" });
-  register("mapping", { scope: "world", config: false, type: Object, default: specDefaults(MAPPING_SPECS) });
   register("firstDie", { scope: "world", config: false, type: Object, default: specDefaults(FIRST_DIE_SPECS) });
   register("hiddenDie", { scope: "world", config: false, type: Object, default: specDefaults(HIDDEN_DIE_SPECS) });
   for (const key of Object.values(EFFECT_SOUNDS)) register(key, { scope: "world", config: false, type: String, default: "" });
@@ -112,18 +113,12 @@ const read = (key) => {
 export const isEnabled = () => read("enabled") !== false;
 
 /**
- * Modo de dado de cada tipo de rolagem. Aceita o formato antigo (verdadeiro ou falso por tipo).
+ * Modo de dado de cada tipo de rolagem.
  * @returns {Record<string, "noite"|"primeiro"|"escondido"|"off">}
  */
 export function getRollTypes() {
   const stored = read("rollTypes") ?? {};
-  return Object.fromEntries(ROLL_TYPES.map((t) => {
-    const value = stored[t];
-    if (ROLL_MODES.includes(value)) return [t, value];
-    if (value === true) return [t, "noite"];
-    if (value === false) return [t, "off"];
-    return [t, ROLL_TYPE_DEFAULTS[t]];
-  }));
+  return Object.fromEntries(ROLL_TYPES.map((t) => [t, ROLL_MODES.includes(stored[t]) ? stored[t] : ROLL_TYPE_DEFAULTS[t]]));
 }
 
 /** Modo de dado de um tipo; "off" para tipos desconhecidos. */
@@ -136,7 +131,6 @@ export function getActorScope() {
   return ACTOR_SCOPES.includes(scope) ? scope : "all";
 }
 
-export const getMapping = () => sanitizeSpecs(MAPPING_SPECS, read("mapping"));
 /** Variáveis do primeiro dado (sanitizadas). */
 export const getFirstDie = () => sanitizeSpecs(FIRST_DIE_SPECS, read("firstDie"));
 export const getHiddenDieConstants = () => sanitizeSpecs(HIDDEN_DIE_SPECS, read("hiddenDie"));
@@ -169,10 +163,11 @@ export function getBoonLimit() {
 }
 
 /**
- * Vantagem e desvantagem em d6 em toda rolagem d20 do dnd5e, também nas que não usam o primeiro dado (tipo no
- * d20 do D&D, só o dado escondido, ataque com bônus fixo, teste contra a morte)?
+ * Vantagem e desvantagem em d6 em toda rolagem d20 do dnd5e, inclusive nas que não usam o primeiro dado (tipo no
+ * d20 do D&D, só o dado escondido, ataque com bônus fixo, teste contra a morte)? Desligada, nenhuma usa: todas
+ * ficam com a vantagem do dnd5e, e o primeiro dado rola duas vezes quando ela vale.
  */
-export const boonsEverywhere = () => read("boonsEverywhere") !== false;
+export const boonDice = () => read("boonDice") !== false;
 
-/** O módulo acrescenta as condições Vantagem e Desvantagem? */
-export const useBoonStatuses = () => read("boonStatuses") !== false;
+/** O módulo acrescenta as condições Vantagem e Desvantagem? Elas só contam com a vantagem em d6. */
+export const useBoonStatuses = () => boonDice() && read("boonStatuses") !== false;

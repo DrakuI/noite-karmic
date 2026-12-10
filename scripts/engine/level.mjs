@@ -14,12 +14,6 @@ import { MAX_INDEX } from "./first-die.mjs";
 
 export const PROFICIENCY_KINDS = Object.freeze(["nenhuma", "metade", "proficiente", "especialista"]);
 
-/** Nível máximo das rolagens de versões anteriores: nível 20 + bônus de proficiência 6. */
-const LEGACY_MAX = 26;
-
-/** Proficiência por nível nas versões anteriores (maestria = proficiência × 1,5). */
-export const LEGACY_MST_SCALE = 1.5;
-
 const num = (x, fallback = 0) => (Number.isFinite(Number(x)) ? Number(x) : fallback);
 const clamp = (x, lo, hi) => Math.min(Math.max(x, lo), hi);
 
@@ -63,13 +57,4 @@ export function levelIndex({ level = 1, pb = 2, kind = "proficiente", rules = {}
   if (kind === "metade") indice = base * num(rules.FRACAO_METADE, 0.5);
   else if (kind === "especialista") indice = base + num(rules.PROF_ESPECIALISTA, 1) * Math.max(num(pb), 0);
   return clamp(indice, 0, MAX_INDEX);
-}
-
-/**
- * Índice para a maestria gravada por versões anteriores (proficiência × 1,5): o primeiro nível de cada faixa de
- * proficiência (+2 → 1, +3 → 5, … +6 → 17).
- */
-export function legacyIndex(mst) {
-  const prof = num(mst) / LEGACY_MST_SCALE;
-  return prof > 0 ? clamp(4 * prof - 7, 1, LEGACY_MAX) : 0;
 }

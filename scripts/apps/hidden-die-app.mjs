@@ -1,14 +1,12 @@
 /**
- * Variáveis do dado escondido: a conversão do valor de atributo (MAPPING_SPECS, com o VALOR_EXTRA) e as chances
- * de yin, neutro e yang (HIDDEN_DIE_SPECS), com a prévia: as chances num valor escolhido e as três chances em
- * cada valor de 1 a 30.
+ * Variáveis do dado escondido (HIDDEN_DIE_SPECS), com a prévia: as chances num valor de atributo escolhido e as três
+ * chances em cada valor de 1 a 30.
  */
 
-import { MODULE_ID, HIDDEN_DIE_GROUPS, HIDDEN_DIE_SPECS, MAPPING_SPECS } from "../constants.mjs";
-import { scoreToAtr, secondDieChances } from "../engine/index.mjs";
-import { DieConfigApp, drawCells, formatDecimal, formatPercent } from "./config-app.mjs";
+import { MODULE_ID, HIDDEN_DIE_GROUPS, HIDDEN_DIE_SPECS } from "../constants.mjs";
+import { secondDieChances } from "../engine/index.mjs";
+import { DieConfigApp, drawCells, formatPercent } from "./config-app.mjs";
 
-const SPECS = Object.freeze({ mapping: MAPPING_SPECS, hiddenDie: HIDDEN_DIE_SPECS });
 const SCORES = Object.freeze(Array.from({ length: 30 }, (_, i) => i + 1));
 
 export class HiddenDieApp extends DieConfigApp {
@@ -25,7 +23,7 @@ export class HiddenDieApp extends DieConfigApp {
     footer: { template: "templates/generic/form-footer.hbs" }
   };
 
-  static GROUPS = HIDDEN_DIE_GROUPS.map(([id, setting, keys]) => ({ id, setting, specs: SPECS[setting], keys }));
+  static GROUPS = HIDDEN_DIE_GROUPS.map(([id, keys]) => ({ id, setting: "hiddenDie", specs: HIDDEN_DIE_SPECS, keys }));
 
   static LANG = "HiddenDie";
 
@@ -48,11 +46,9 @@ export class HiddenDieApp extends DieConfigApp {
     if (!side) return;
     const score = Number(side.querySelector('[data-preview="score"]')?.value);
     if (Number.isFinite(score)) this.#score = score;
-    const chancesAt = (v) => secondDieChances({ atr: scoreToAtr(v, values.mapping) }, values.hiddenDie);
+    const chancesAt = (v) => secondDieChances({ score: v }, values.hiddenDie);
 
-    const atr = scoreToAtr(this.#score, values.mapping);
     const chances = chancesAt(this.#score);
-    side.querySelector(".noite-karmic-preview-head").textContent = game.i18n.format("NOITE_KARMIC.HiddenDie.Head", { atr: formatDecimal(atr) });
     drawCells(side.querySelector(".noite-karmic-cells"), [
       ["NOITE_KARMIC.Second.yang", formatPercent(chances.yang), "yang"],
       ["NOITE_KARMIC.Second.neutral", formatPercent(chances.neutro), "neutral"],

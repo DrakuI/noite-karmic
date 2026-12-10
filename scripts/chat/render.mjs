@@ -1,9 +1,10 @@
 /**
  * Exibição do resultado no chat: contorno do total e selo com o resultado relativo (Yang, Yin, Efeito Menor,
- * Efeito Maior), mais a escada da Sorte quando o alvo é visível. Resultado neutro não ganha selo. O tooltip
- * da rolagem ganha só o que a explica: atributo e proficiência usados, vantagens e os outros modificadores (o
- * dado escondido já aparece na cor do total). Uma rolagem sem os dados do Noite (tipo no d20 do D&D, ataque
- * com bônus fixo, teste contra a morte) ganha só a linha das vantagens e desvantagens, quando tem alguma.
+ * Efeito Maior), mais a escada do resultado (Sim e, Sim, mas, Não, mas, Não e) quando o alvo é visível. Resultado
+ * neutro não ganha selo. O mouse em cima do selo mostra o atributo e o nível da rolagem. O tooltip da rolagem ganha
+ * só o que a explica: atributo e nível usados, vantagens e os outros modificadores (o dado escondido já aparece na
+ * cor do total). Uma rolagem sem os dados do Noite (tipo no d20 do D&D, ataque com bônus fixo, teste contra a morte)
+ * ganha só a linha das vantagens e desvantagens, quando tem alguma.
  *
  * Dois formatos de rolagem no chat:
  *  - clássico (`div.dice-roll` com `.dice-formula` e `.dice-total`), usado por rolagens soltas e pelo midi-qol;
@@ -18,10 +19,10 @@ import { showLadder, showTooltipDetails } from "../settings.mjs";
 
 const DECORATED = "noiteKarmic";
 
-/** Classe visual do nível: efeitos em azul, yang em dourado, yin em roxo (cores da página Sorte). */
+/** Classe visual do nível: efeitos em azul, yang em dourado, yin em roxo. */
 const levelKind = (level) => (Math.abs(level) >= 2 ? "effect" : level > 0 ? "yang" : level < 0 ? "yin" : "neutral");
 
-/** Partes da escada e a cor de cada uma, como na página Sorte. */
+/** Partes da escada e a cor de cada uma. */
 const LADDER_PARTS = Object.freeze({
   yesAnd: [["yes", "effect"], ["and", "effect"]],
   yesBut: [["yes", "good"], ["but", "bad"]],
@@ -77,7 +78,7 @@ function rollParts(element) {
   };
 }
 
-/** Resposta da escada, com as duas partes coloridas como na página Sorte. */
+/** Resposta da escada, com uma cor em cada parte. */
 function buildLadder(key) {
   const answer = document.createElement("span");
   answer.classList.add("noite-karmic-ladder");
@@ -113,8 +114,7 @@ export function buildBoonLine(result) {
   line.textContent = boonText(result.boon);
   const sources = [
     ...(result.sources?.vantagens ?? []).map((s) => `+ ${s}`),
-    ...(result.sources?.desvantagens ?? []).map((s) => `− ${s}`),
-    ...(result.sources?.renuncias ?? [])
+    ...(result.sources?.desvantagens ?? []).map((s) => `− ${s}`)
   ];
   if (sources.length) line.dataset.tooltipText = sources.join(" · ");
   return line;
@@ -125,7 +125,8 @@ export function buildBadge(result, ladder) {
   const badge = document.createElement("div");
   badge.classList.add("noite-karmic-badge", `noite-karmic-${levelKind(result.level)}`);
   badge.dataset.level = String(result.level);
-  badge.dataset.tooltip = game.i18n.localize(`NOITE_KARMIC.LevelHint.${result.level}`);
+  const tooltip = attributeText(result.info);
+  if (tooltip) badge.dataset.tooltipText = tooltip;
 
   const label = document.createElement("span");
   label.classList.add("noite-karmic-label");
@@ -171,21 +172,14 @@ export function otherModifiers(roll) {
   return modifiers;
 }
 
-/** Atributo e proficiência que a rolagem usou: "SAB 12, Prof +2" (só o que os dados do Noite usam). */
+/** Atributo e nível que a rolagem usou: "SAB 12, nível 5" (só o que os dados do Noite usam). */
 export function attributeText(info) {
   const parts = [];
   if (info.hidden !== false && info.ability) {
     const ability = String(CONFIG.DND5E.abilities[info.ability]?.abbreviation ?? info.ability).toUpperCase();
     parts.push(Number.isFinite(info.score) ? `${ability} ${info.score}` : ability);
   }
-  if (info.first !== false) {
-    if (info.nivel && typeof info.nivel === "object") parts.push(levelText(info.nivel));
-    else {
-      // Rolagens de versões anteriores: o primeiro dado seguia a proficiência.
-      const prof = Number(info.removed?.prof);
-      parts.push(game.i18n.format("NOITE_KARMIC.Details.ProfValue", { value: signed(Number.isFinite(prof) ? prof : 0) }));
-    }
-  }
+  if (info.first !== false && info.nivel) parts.push(levelText(info.nivel));
   return parts.join(", ");
 }
 

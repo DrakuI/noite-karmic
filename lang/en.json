@@ -5,21 +5,21 @@
         "Name": "Use Noite Karmic",
         "Hint": "Ability modifier and proficiency leave the formula: the level, with the roll's proficiency, shapes the first die, and the ability score shapes the hidden die (yang and yin). Other bonuses still add up as in dnd5e."
       },
+      "BoonDice": {
+        "Name": "Advantage and disadvantage as d6",
+        "Hint": "On: each advantage and each disadvantage on a d20 roll is a d6 and only the highest counts, as in Shadow of the Demon Lord. Off: D&D's second d20. Reloads the world."
+      },
       "Ladder": {
-        "Name": "Show the Luck ladder",
+        "Name": "Show yes or no on the badge",
         "Hint": "With a known target (DC, or AC of a single target), the badge shows Yes and · Yes, but · No, but · No and. Follows dnd5e's DC visibility."
       },
       "BoonLimit": {
         "Name": "Maximum advantages and disadvantages",
         "Hint": "How many advantages, and how many disadvantages, a roll can have, each side counted before they cancel. Shadow of the Demon Lord has no cap: only the highest d6 counts, so extra dice barely change anything (mean of the highest with 1, 3 and 6 dice: 3.5 · 4.96 · 5.56). Applies to the picker, the conditions and the simulator."
       },
-      "BoonsEverywhere": {
-        "Name": "Advantage and disadvantage as d6 on every d20 roll",
-        "Hint": "When on, every advantage and disadvantage on a d20 test becomes a d6 (the Shadow of the Demon Lord rules), also on rolls without the Noite first die: types set to the D&D d20 (initiative and concentration, by default), hidden die only, attacks with a flat bonus and death saves. When off, those rolls go back to rolling dnd5e's second d20."
-      },
       "BoonStatuses": {
         "Name": "Advantage and Disadvantage conditions",
-        "Hint": "Adds the Advantage and Disadvantage conditions to the token HUD. Each one counts as its counter value (Status Icon Counters; no counter, 1) on every roll with advantage as d6. A condition with the id vantagem or desvantagem created by another module, such as Custom D&D 5e, counts the same way. Reloads the world."
+        "Hint": "Adds the Advantage and Disadvantage conditions to the token HUD. Each one counts as its counter value (Status Icon Counters; no counter, 1). Only with advantage as d6. Reloads the world."
       },
       "Tooltip": {
         "Name": "Details in the roll tooltip",
@@ -62,7 +62,7 @@
     },
     "Rolls": {
       "Title": "Noite Karmic: rolls",
-      "Intro": "For each roll type, choose which Noite dice apply. Both dice: proficiency shapes the first die (@mod and @prof leave the formula) and the ability score drives the hidden die. First die only: no yin and yang. Hidden die only: D&D d20 and bonuses, with yin and yang on top. Death saves never use the Noite dice. Advantage and disadvantage as d6 do not depend on this choice: they follow the setting \"Advantage and disadvantage as d6 on every d20 roll\".",
+      "Intro": "For each roll type, choose which Noite dice apply. Both dice: proficiency shapes the first die (@mod and @prof leave the formula) and the ability score drives the hidden die. First die only: no yin and yang. Hidden die only: D&D d20 and bonuses, with yin and yang on top. Death saves never use the Noite dice. Advantage and disadvantage as d6 are a separate option.",
       "Die": "Dice per roll type",
       "Actors": "Actors",
       "Mode": {
@@ -157,14 +157,6 @@
       "-2": "Minor Effect against",
       "-3": "Major Effect against"
     },
-    "LevelHint": {
-      "3": "20 on the first die and yang on the hidden one: a decisive advantage, confirmed by the GM.",
-      "2": "20 on the first die: critical effects with fewer restrictions (Affliction 1, Stunned, Incapacitated, Blinded…) until the end of the encounter.",
-      "1": "Yang on the hidden die: trade the effect for a simple condition. On a failure, a small compensation.",
-      "-1": "Yin on the hidden die. On a success, a small price.",
-      "-2": "1 on the first die: a minor effect against you.",
-      "-3": "1 on the first die and yin on the hidden one: a major effect against you."
-    },
     "Ladder": {
       "yes": "Yes",
       "no": "No",
@@ -178,7 +170,6 @@
     },
     "Details": {
       "Attribute": "Ability",
-      "ProfValue": "Prof {value}",
       "Boons": "Advantages",
       "BoonValue": "{value} (highest of {count}d6)",
       "Modifiers": "Modifiers",
@@ -203,21 +194,13 @@
       "Saved": "Noite Karmic settings saved."
     },
     "Const": {
-      "VALOR_REF": {
-        "Label": "Reference score",
-        "Hint": "D&D ability score that maps to ATR_REF."
-      },
-      "ATR_REF": {
-        "Label": "Reference atr",
-        "Hint": "atr of the reference score (10 → 1)."
-      },
-      "VALOR_POR_ATR": {
-        "Label": "Score per atr point",
-        "Hint": "Score points to raise atr by 1: higher makes the curves wider, and yin and yang change more slowly with the score (with 2: 12 → 2, 18 → 5)."
-      },
       "CENTRO": {
         "Label": "Center",
-        "Hint": "atr where yin and yang are equal and neutral is the largest (1 = score 10)."
+        "Hint": "Ability score where yin and yang are equal and neutral is the largest."
+      },
+      "LARGURA": {
+        "Label": "Width",
+        "Hint": "Higher makes yin and yang change more slowly with the ability score."
       },
       "NEUTRO_CENTRO": {
         "Label": "Neutral at the center (%)",
@@ -225,11 +208,11 @@
       },
       "NEUTRO_LONGE": {
         "Label": "Neutral far from the center (%)",
-        "Hint": "Chance of neutral 10 atr away from the center, score 30 or −10 (70: about 1% less neutral per ability point near 10). At or above neutral at the center, neutral doesn't drop."
+        "Hint": "Chance of neutral far from the center: score 30 or −10 with the defaults. At or above neutral at the center, neutral doesn't drop."
       },
       "QUEDA": {
         "Label": "Opposite side drop",
-        "Hint": "How fast yin falls above the center, and yang below it, per atr point (0.2: about 18% less per atr point, 9.5% per ability point)."
+        "Hint": "How fast yin falls above the center, and yang below it (0.2: about 9.5% less per ability point)."
       },
       "NIVEL_EXTRA": {
         "Label": "Added to level",
@@ -277,7 +260,7 @@
       },
       "CRITICO_FINAL": {
         "Label": "Chance of 20 after (%)",
-        "Hint": "Chance of 20 from level CRITICO_ATE_NIVEL on."
+        "Hint": "Chance of 20 from the level in the next field on."
       },
       "CRITICO_ATE_NIVEL": {
         "Label": "Level of the final 20",
@@ -309,7 +292,7 @@
       },
       "VALOR_EXTRA": {
         "Label": "Added to ability score",
-        "Hint": "Goes into the ability score before the conversion: with 2, a 14 rolls like a 16."
+        "Hint": "With 2, a 14 rolls like a 16."
       }
     },
     "Simulator": {
@@ -319,10 +302,11 @@
       "Banes": "Disadvantages",
       "BoonsHint": "One per different source, up to the configured maximum. Advantages and disadvantages cancel one for one; the difference is rolled in d6 and only the highest counts.",
       "ToChat": "Send to chat",
-      "Head": "atr {atr} · die level {linha}",
       "BoonNone": "no advantage",
       "BoonUp": "advantage: highest of {count}d6, mean +{mean}",
+      "BoonUpD20": "advantage: highest of 2d20",
       "BoonDown": "disadvantage: highest of {count}d6, mean −{mean}",
+      "BoonDownD20": "disadvantage: lowest of 2d20",
       "FirstTitle": "First die (level)",
       "HiddenTitle": "Hidden die (ability only)",
       "DcTitle": "Chance to reach the DC with advantage, without other bonuses",
@@ -376,13 +360,12 @@
     },
     "HiddenDie": {
       "Title": "Noite Karmic: hidden die",
-      "Head": "atr {atr}",
       "ByScore": "Chances by ability score",
       "Bar": "Score {valor}: yang {yang} · neutral {neutro} · yin {yin}",
       "Groups": {
         "atributo": {
           "Legend": "Ability",
-          "Hint": "atr = ATR_REF + (score + VALOR_EXTRA − VALOR_REF) / VALOR_POR_ATR (default: 10 → 1, 12 → 2, 18 → 5)."
+          "Hint": "Which ability score goes into the die, and where its center is."
         },
         "chances": {
           "Legend": "Yin and yang",

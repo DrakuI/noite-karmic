@@ -1,17 +1,18 @@
 /**
  * Simulador de chances: com o valor do atributo, o nível, o tipo de proficiência, as vantagens e as
  * desvantagens, mostra a distribuição do primeiro dado (pelo nível, com as variáveis do primeiro dado), as
- * chances do dado escondido (atributo), a chance contra CD com o dado de vantagem e o resultado relativo.
- * Vantagens e desvantagens vão de 0 ao máximo configurado, se anulam uma a uma, e a diferença rola em d6 e vale
- * o maior. Os resultados se refazem enquanto os números são digitados.
+ * chances do dado escondido (atributo), a chance contra CD com a vantagem e o resultado relativo.
+ * Com a vantagem em d6, vantagens e desvantagens vão de 0 ao máximo configurado, se anulam uma a uma, e a diferença
+ * rola em d6 e vale o maior. Sem ela, vale a regra do dnd5e: uma de cada lado no máximo, e o maior ou o menor de dois
+ * d20. Os resultados se refazem enquanto os números são digitados.
  */
 
 import { MODULE_ID } from "../constants.mjs";
 import {
-  PROFICIENCY_KINDS, boonMean, chanceAtLeast, firstDieDistribution, levelDistribution, levelIndex, netBoons,
-  proficiencyBonus, scoreToAtr, secondDieChances, summarize
+  PROFICIENCY_KINDS, boonMean, chanceAtLeast, firstDieDistribution, keptDistribution, levelDistribution, levelIndex,
+  netBoons, proficiencyBonus, secondDieChances, summarize
 } from "../engine/index.mjs";
-import { getBoonLimit, getFirstDie, getHiddenDieConstants, getMapping } from "../settings.mjs";
+import { boonDice, getBoonLimit, getFirstDie, getHiddenDieConstants } from "../settings.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -23,17 +24,14 @@ const DEFAULT_STATE = Object.freeze({ score: 10, nivel: 1, tipo: "proficiente", 
 const num = (x, fallback) => (x !== "" && x !== null && Number.isFinite(Number(x)) ? Number(x) : fallback);
 const escapeHTML = (text) => String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c]);
 
+/** Máximo de vantagens e de desvantagens no simulador. */
+const boonLimit = () => (boonDice() ? getBoonLimit() : 1);
+
 function sanitizeState(input = {}, previous = DEFAULT_STATE) {
-  const limit = getBoonLimit();
+  const limit = boonLimit();
   const count = (x, fallback) => Math.min(Math.max(Math.trunc(num(x, fallback)), 0), limit);
-  let nivel = input.nivel ?? previous.nivel ?? DEFAULT_STATE.nivel;
-  let tipo = input.tipo ?? previous.tipo ?? DEFAULT_STATE.tipo;
-  // Estado das versões anteriores (proficiência em vez de nível): o primeiro nível da faixa.
-  if (input.nivel === undefined && input.prof !== undefined) {
-    const prof = num(input.prof, 0);
-    nivel = prof > 0 ? Math.max(4 * prof - 7, 1) : nivel;
-    tipo = prof > 0 ? "proficiente" : "nenhuma";
-  }
+  const nivel = input.nivel ?? previous.nivel ?? DEFAULT_STATE.nivel;
+  const tipo = input.tipo ?? previous.tipo ?? DEFAULT_STATE.tipo;
   return {
     score: num(input.score, previous.score ?? DEFAULT_STATE.score),
     nivel: Math.min(Math.max(Math.trunc(num(nivel, DEFAULT_STATE.nivel)), 1), 20),
@@ -48,21 +46,29 @@ const sameState = (a, b) => ["score", "nivel", "tipo", "adv", "dis"].every((k) =
 /** Nível que entra no primeiro dado para o nível e o tipo de proficiência do simulador. */
 const stateIndex = (state, P) => levelIndex({ level: state.nivel, pb: proficiencyBonus(state.nivel), kind: state.tipo, rules: P });
 
+/** Texto da vantagem: quantos d6 e a média deles, ou qual dos dois d20 fica. */
+function boonSummary(net, dice, dec) {
+  if (!net) return game.i18n.localize("NOITE_KARMIC.Simulator.BoonNone");
+  const side = net > 0 ? "Up" : "Down";
+  if (!dice) return game.i18n.localize(`NOITE_KARMIC.Simulator.Boon${side}D20`);
+  return game.i18n.format(`NOITE_KARMIC.Simulator.Boon${side}`, { count: Math.abs(net), mean: dec(boonMean(Math.abs(net))) });
+}
+
 /**
  * Contexto do simulador para um estado.
  * @param {{ score: number, nivel: number, tipo: string, adv?: number, dis?: number }} state  Valor do atributo,
  *   nível (1 a 20), tipo de proficiência (nenhuma, metade, proficiente, especialista), vantagens e desvantagens.
- *   Aceita `prof` no lugar de nível e tipo, como nas versões anteriores.
  */
 export function simulate(state) {
   state = sanitizeState(state, DEFAULT_STATE);
-  const mapping = getMapping();
-  const atr = scoreToAtr(state.score, mapping);
   const P = getFirstDie();
   const indice = stateIndex(state, P);
-  const { pmf } = firstDieDistribution(indice, P);
+  const dice = boonDice();
   const net = netBoons(state.adv, state.dis);
-  const chances = secondDieChances({ atr }, getHiddenDieConstants());
+  // Em d6 a vantagem soma ao total e não mexe no d20; na regra do dnd5e ela escolhe entre dois d20.
+  const first = firstDieDistribution(indice, P).pmf;
+  const pmf = dice ? first : keptDistribution(first, net);
+  const chances = secondDieChances({ score: state.score }, getHiddenDieConstants());
   const levels = levelDistribution(pmf, chances);
 
   const pct = (x) => new Intl.NumberFormat(game.i18n.lang, { style: "percent", maximumFractionDigits: 2 }).format(x);
@@ -85,13 +91,12 @@ export function simulate(state) {
 
   return {
     state,
-    head: game.i18n.format("NOITE_KARMIC.Simulator.Head", { atr: dec(atr), linha: dec(indice) }),
+    head: state.tipo === "nenhuma"
+      ? game.i18n.localize("NOITE_KARMIC.FirstDie.HeadNone")
+      : game.i18n.format("NOITE_KARMIC.FirstDie.Head", { indice: dec(indice) }),
     kinds: Object.fromEntries(PROFICIENCY_KINDS.map((k) => [k, `NOITE_KARMIC.Kind.${k}`])),
-    boons: net === 0
-      ? game.i18n.localize("NOITE_KARMIC.Simulator.BoonNone")
-      : game.i18n.format(net > 0 ? "NOITE_KARMIC.Simulator.BoonUp" : "NOITE_KARMIC.Simulator.BoonDown", {
-        count: Math.abs(net), mean: dec(boonMean(Math.abs(net)))
-      }),
+    boons: boonSummary(net, dice, dec),
+    boonsHint: dice ? "NOITE_KARMIC.Simulator.BoonsHint" : "",
     bars,
     first: [
       { label: "NOITE_KARMIC.Simulator.Mean", value: dec(summarize(pmf).mean) },
@@ -103,7 +108,7 @@ export function simulate(state) {
       { label: "NOITE_KARMIC.Second.neutral", value: pct(chances.neutro), cls: "neutral" },
       { label: "NOITE_KARMIC.Second.yin", value: pct(chances.yin), cls: "yin" }
     ],
-    dcs: chanceAtLeast(pmf, DC_TABLE, 0, net).map(({ target, chance }) => ({
+    dcs: chanceAtLeast(pmf, DC_TABLE, 0, dice ? net : 0).map(({ target, chance }) => ({
       target, value: pct(chance), cls: chance >= 0.65 ? "good" : chance >= 0.35 ? "fair" : "poor"
     })),
     levels: LEVEL_ORDER.map((key) => ({
@@ -152,7 +157,7 @@ export class SimulatorApp extends HandlebarsApplicationMixin(ApplicationV2) {
   /** @override */
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-    return { ...context, ...simulate(this.#values), maxBoons: getBoonLimit() };
+    return { ...context, ...simulate(this.#values), maxBoons: boonLimit() };
   }
 
   /** @override */

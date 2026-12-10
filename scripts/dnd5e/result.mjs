@@ -43,15 +43,14 @@ export function rolledValue(term) {
  * @property {boolean} replaced  Os dados foram descartados e o total veio de um valor posto no lugar deles.
  * @property {-1|0|1} first     −1 para o 1, +1 para o 20, 0 entre os dois (limiares de crítico do dnd5e).
  * @property {-1|0|1} yy        Dado escondido como saiu: yin, neutro ou yang.
- * @property {-1|0|1} effective Dado escondido depois da regra 4: yin com 20 no primeiro, ou yang com 1, vale neutro.
+ * @property {-1|0|1} effective Dado escondido como conta: yin com 20 no primeiro, ou yang com 1, vale neutro.
  * @property {{ yang: number, yin: number }} chances
  * @property {number} level     Nível de −3 a 3.
  * @property {string|null} uid  Id da avaliação, igual em cópias da rolagem; null em rolagens antigas.
  * @property {{ sign: number, count: number, value: number, vantagens: number, desvantagens: number }|null} boon
  *   Vantagens e desvantagens: quantas de cada lado e, depois de se anularem, o sinal (+1 sobram vantagens, −1
  *   desvantagens, 0 se anularam), quantos d6 rolaram e o maior; null sem nenhuma.
- * @property {{ vantagens: string[], desvantagens: string[], renuncias: string[] }|null} sources
- *   Fontes contadas de cada lado e as vantagens renunciadas ("Ataque Brutal −1").
+ * @property {{ vantagens: string[], desvantagens: string[] }|null} sources  Fontes contadas de cada lado.
  */
 
 /**
@@ -84,13 +83,12 @@ export function readRollResult(roll) {
   };
 }
 
-/** Fontes contadas de cada lado e as vantagens renunciadas, como gravadas na preparação; null sem elas. */
+/** Fontes contadas de cada lado, como gravadas na preparação; null sem elas. */
 function readSources(info) {
   if (!info?.fontes || (typeof info.fontes !== "object")) return null;
   return {
     vantagens: [...(info.fontes.vantagens ?? [])],
-    desvantagens: [...(info.fontes.desvantagens ?? [])],
-    renuncias: [...(info.fontes.renuncias ?? [])]
+    desvantagens: [...(info.fontes.desvantagens ?? [])]
   };
 }
 
@@ -147,7 +145,7 @@ export function rollSuccess(roll, result) {
   return roll.total >= target;
 }
 
-/** Chave da escada da Sorte, ou null sem alvo. */
+/** Chave da escada do resultado, ou null sem alvo. */
 export function rollLadder(roll, result) {
   const success = rollSuccess(roll, result);
   return success === null ? null : ladderKey(result.level, success);

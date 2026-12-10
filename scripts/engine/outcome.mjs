@@ -1,5 +1,5 @@
 /**
- * Combinação dos dois dados no resultado relativo da rolagem (regras 4 e 5 da Sorte).
+ * Combinação dos dois dados no resultado relativo da rolagem.
  *
  * Nível, do pior ao melhor:
  *  −3 Efeito Maior contra  (1 no primeiro, yin no escondido)
@@ -25,9 +25,9 @@ export function outcomeLevel(first, second) {
 }
 
 /**
- * Escada da Sorte (Não e · Não · Não, mas · Talvez · Sim, mas · Sim · Sim e) para um teste com alvo
- * conhecido. Falha com resultado a favor é "Não, mas" (regra 2); sucesso com resultado contra é
- * "Sim, mas" (regra 3); sucesso a favor é "Sim e"; falha contra é "Não e".
+ * Escada do resultado (Não e · Não · Não, mas · Sim, mas · Sim · Sim e) para um teste com alvo conhecido. Falha com
+ * resultado a favor é "Não, mas"; sucesso com resultado contra é "Sim, mas"; sucesso a favor é "Sim e"; falha contra
+ * é "Não e".
  * @param {number} level     Nível de −3 a 3.
  * @param {boolean} success  O total alcançou o alvo.
  * @returns {"yesAnd"|"yes"|"yesBut"|"noBut"|"no"|"noAnd"}

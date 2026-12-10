@@ -1,16 +1,15 @@
 /**
  * Noite Karmic: ponto de entrada.
  *
- * Ordem no `init`: configurações (com a migração do id anterior, legacy.mjs, e os atalhos das páginas do autor,
- * apoio.mjs), condições Vantagem e Desvantagem (e o clique na linha delas no HUD do token), patches do dado
- * (libWrapper), ganchos de preparação das rolagens (com a tecla de vantagem) e da janela de rolagem (seletor de
- * vantagens), ganchos de chat, dos efeitos dos resultados (som e macro) e da ficha de ator, e a API. O dnd5e já
- * definiu `CONFIG.Dice` e `CONFIG.DND5E` no `init` dele, que roda antes do dos módulos.
+ * Ordem no `init`: configurações (com os atalhos das páginas do autor, apoio.mjs), condições Vantagem e
+ * Desvantagem (e o clique na linha delas no HUD do token), patches do dado (libWrapper), ganchos de preparação das
+ * rolagens (com a tecla de vantagem) e da janela de rolagem (seletor de vantagens), ganchos de chat, dos efeitos
+ * dos resultados (som e macro) e da ficha de ator, e a API. O dnd5e já definiu `CONFIG.Dice` e `CONFIG.DND5E` no
+ * `init` dele, que roda antes do dos módulos.
  */
 
 import { MODULE_ID } from "./constants.mjs";
 import { registerSettings } from "./settings.mjs";
-import { aliasLegacyMessages, migrateClientSettings, migrateWorldSettings } from "./legacy.mjs";
 import { atalhosNasConfiguracoes } from "./apoio.mjs";
 import { registerDicePatches } from "./dnd5e/dice.mjs";
 import { registerRollConfigHooks } from "./dnd5e/roll-config.mjs";
@@ -33,9 +32,6 @@ Hooks.once("init", () => {
     return;
   }
   registerSettings({ RollTypesApp, EffectsApp, FirstDieApp, HiddenDieApp, SimulatorApp });
-  migrateClientSettings();
-  Hooks.once("setup", aliasLegacyMessages);
-  Hooks.once("ready", migrateWorldSettings);
   Hooks.on("renderSettingsConfig", atalhosNasConfiguracoes);
   registerBoonStatuses();
   registerStatusPaletteForwarding();

@@ -16,10 +16,10 @@
  * módulo roda antes dos ganchos dos módulos que listam as fontes (o Automated Conditions 5e registra os dele
  * depois do `ready`).
  *
- * Os dados do Noite só entram com atributo ou proficiência na fórmula e fora do teste contra a morte. A
- * vantagem e a desvantagem em d6 valem também nas rolagens sem eles (tipo no d20 do D&D, só o dado escondido,
- * ataque com bônus fixo, teste contra a morte) enquanto a configuração `boonsEverywhere` estiver ligada; a
- * preparação dessas rolagens leva só o tipo, o modo e `boons`.
+ * Os dados do Noite só entram com atributo ou proficiência na fórmula e fora do teste contra a morte. Com a
+ * configuração `boonDice` ligada, a vantagem e a desvantagem em d6 valem também nas rolagens sem eles (tipo no d20
+ * do D&D, ataque com bônus fixo, teste contra a morte), e a preparação dessas rolagens leva só o tipo, o modo e
+ * `boons`. Desligada, nenhuma rolagem tem vantagem em d6.
  *
  * `D20Roll.applyKeybindings` (libWrapper): com a tecla de vantagem ou de desvantagem do dnd5e numa rolagem
  * com vantagens em d6, a janela abre mesmo assim, com uma vantagem ou desvantagem a mais (a da tecla) para
@@ -27,8 +27,8 @@
  */
 
 import { DEATH_TYPE, MODULE_ID } from "../constants.mjs";
-import { diceLevel, levelIndex, proficiencyBonus, proficiencyKind, scoreToAtr } from "../engine/index.mjs";
-import { boonsEverywhere, getFirstDie, getMapping, getRollMode, isEnabled } from "../settings.mjs";
+import { diceLevel, levelIndex, proficiencyBonus, proficiencyKind } from "../engine/index.mjs";
+import { boonDice, getFirstDie, getRollMode, isEnabled } from "../settings.mjs";
 import { actorAllowed, actorFromSubject } from "./actor-data.mjs";
 import { assignBoons, deferBoons } from "./boons.mjs";
 
@@ -132,8 +132,8 @@ export function prepareRollConfig(config, { type, actor = null } = {}) {
   config.options ??= {};
   if (config.options[MODULE_ID]) return config.options[MODULE_ID];
   const mode = getRollMode(type);
-  const everywhere = boonsEverywhere();
-  if (mode === "off" && !everywhere) return null;
+  const boons = boonDice();
+  if (mode === "off" && !boons) return null;
   // Iniciativa com valor fixo (configuração do dnd5e) não rola d20.
   if (config.options.fixed !== undefined && config.options.fixed !== null) return null;
   if (usesOtherDie(config.options.customDie)) return null;
@@ -149,17 +149,16 @@ export function prepareRollConfig(config, { type, actor = null } = {}) {
   // Tipo no d20 do D&D, ou sem atributo nem proficiência na fórmula (ataque com bônus fixo, por exemplo):
   // nada a moldar. Fica só a vantagem e a desvantagem em d6.
   if (mode === "off" || (!hasMod && !hasProf)) {
-    if (!everywhere) return null;
-    const info = { type, mode, first: false, hidden: false, boons: true, actorUuid };
+    if (!boons) return null;
+    const info = { type, mode, first: false, hidden: false, boons, actorUuid };
     config.options[MODULE_ID] = info;
     return info;
   }
 
   const data = config.data ?? {};
-  const mapping = getMapping();
   const abilityId = data.roll?.ability ?? config.options.ability ?? data.abilityId ?? null;
-  const score = hasMod || abilityId ? abilityScore(data, abilityId, actor) : null;
-  const atr = Number.isFinite(score) ? scoreToAtr(score, mapping) : mapping.ATR_REF;
+  const found = hasMod || abilityId ? abilityScore(data, abilityId, actor) : null;
+  const score = Number.isFinite(found) ? found : null;
   const prof = hasProf ? numericValue(data.prof) : 0;
   const first = mode === "noite" || mode === "primeiro";
   const hidden = mode === "noite" || mode === "escondido";
@@ -170,11 +169,10 @@ export function prepareRollConfig(config, { type, actor = null } = {}) {
     mode,
     first,
     hidden,
-    boons: first || everywhere,
+    boons,
     ability: abilityId,
-    score: Number.isFinite(score) ? score : null,
-    removed: first ? { mod: hasMod ? numericValue(data.mod) : null, prof: hasProf ? prof : null } : { mod: null, prof: null },
-    params: { atr, indice: nivel?.indice ?? 0 },
+    score,
+    params: { score, indice: nivel?.indice ?? 0 },
     nivel,
     actorUuid
   };
@@ -183,18 +181,8 @@ export function prepareRollConfig(config, { type, actor = null } = {}) {
   return info;
 }
 
-/** O tipo de rolagem usa o primeiro dado do Noite? */
-export function shapesFirstDie(type) {
-  if (!type || !isEnabled()) return false;
-  const mode = getRollMode(type);
-  return mode === "noite" || mode === "primeiro";
-}
-
 /** As vantagens e desvantagens do tipo de rolagem viram d6? */
-export function usesBoonDice(type) {
-  if (!type || !isEnabled()) return false;
-  return boonsEverywhere() || shapesFirstDie(type);
-}
+export const usesBoonDice = (type) => !!type && isEnabled() && boonDice();
 
 /**
  * Tecla de vantagem ou de desvantagem do dnd5e numa rolagem com vantagens em d6: grava o lado em

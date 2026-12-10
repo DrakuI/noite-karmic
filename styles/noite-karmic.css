@@ -157,7 +157,6 @@
 .noite-karmic-app.noite-karmic-die-config .window-content > .form-footer { grid-column: 1 / -1; grid-row: 2; }
 .noite-karmic-die-fields fieldset { margin: 0 0 0.5rem; }
 .noite-karmic-die-fields fieldset > .hint { margin: 0 0 0.3rem; }
-.noite-karmic-die-fields .form-group > label code { font-size: 0.85em; }
 .noite-karmic-die-preview { display: flex; flex-direction: column; gap: 0.35rem; }
 .noite-karmic-die-preview > * { flex: 0 0 auto; margin: 0; }
 .noite-karmic-die-preview h4 { margin: 0.4rem 0 0; font-size: var(--font-size-13, 13px); }
@@ -177,7 +176,6 @@
 
 .noite-karmic-app .noite-karmic-rolls-body > .hint,
 .noite-karmic-app .noite-karmic-effects-body > .hint { margin: 0 0 0.5rem; }
-.noite-karmic-config .form-group label code { font-size: 0.85em; margin-right: 0.25rem; }
 .noite-karmic-rolls .form-group select { flex: 1 1 auto; }
 
 .noite-karmic-effects .form-fields { gap: 0.35rem; flex-wrap: nowrap; }

@@ -186,21 +186,3 @@ export function rollSources({ process = null, config = null, actor = null, key =
     baneStatus: statusCount(actor, BOON_STATUSES.bane.id)
   };
 }
-
-/**
- * Fontes de um ataque do midi-qol antes da rolagem (passe `preAttackRollConfig`, quando o AC5e ainda não montou
- * as listas dele): as do rastreador de vantagem do ataque e as condições Vantagem e Desvantagem de quem ataca.
- * Fontes que só o AC5e acrescenta depois e a tecla de vantagem não entram.
- * @param {object|null} workflow  Workflow do midi-qol.
- * @returns {RollSources}
- */
-export function attackSources(workflow) {
-  const lists = safely(() => trackerLists(workflow?.attackRollModifierTracker));
-  const actor = workflow?.actor ?? null;
-  return {
-    boons: lists?.noBoons ? [] : distinct(lists?.boons ?? []),
-    banes: lists?.noBanes ? [] : distinct(lists?.banes ?? []),
-    boonStatus: statusCount(actor, BOON_STATUSES.boon.id),
-    baneStatus: statusCount(actor, BOON_STATUSES.bane.id)
-  };
-}

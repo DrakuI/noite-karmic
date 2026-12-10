@@ -3,14 +3,13 @@
  *
  *  - `D20Roll#configureModifiers`: copia a preparação da rolagem (parâmetros e quais dados valem) para as
  *    opções do D20Die, que são serializadas com o termo. Assim um dado reconstruído de uma mensagem continua
- *    moldado (rerolagens que adicionam resultados ao mesmo termo). Nas rolagens com vantagens em d6 (as do
- *    primeiro dado e, com `boonsEverywhere`, todas as outras), a vantagem do d20 vira dados de vantagem (d6,
- *    vale o maior; ver boons.mjs); a contagem adiada da iniciativa do combate é feita aqui.
+ *    moldado (rerolagens que adicionam resultados ao mesmo termo). Com a vantagem em d6, a do d20 vira dados de
+ *    vantagem (d6, vale o maior; ver boons.mjs); a contagem adiada da iniciativa do combate é feita aqui. Sem ela,
+ *    o d20 fica com a vantagem do dnd5e, e cada um dos dois dados sai moldado.
  *  - `D20Die#mapRandomFace`: o Foundry entrega a todo dado digital um número uniforme por face; com o
  *    primeiro dado ligado, ele vira uma face da distribuição do primeiro dado no nível gravado na preparação
- *    (engine/level.mjs, com as variáveis do primeiro dado). Preparações de versões anteriores, com a maestria da proficiência (`mst`), usam o
- *    primeiro nível da faixa daquela proficiência. Rerolagem (Sorte Halfling), mínimo e máximo continuam com o
- *    próprio dnd5e. Dados físicos (preenchimento manual) não passam aqui.
+ *    (engine/level.mjs, com as variáveis do primeiro dado). Rerolagem (Sorte Halfling), mínimo e máximo continuam
+ *    com o próprio dnd5e. Dados físicos (preenchimento manual) não passam aqui.
  *  - `D20Roll#evaluate`: depois da avaliação, sorteia o dado escondido (só o atributo) quando ele vale e
  *    grava o resultado nas opções do D20Die da própria rolagem (uma clonagem tem termos novos, então não
  *    herda). Sem dado escondido, o resultado gravado é neutro. Cada avaliação ganha um id próprio (`uid`),
@@ -18,7 +17,7 @@
  */
 
 import { MODULE_ID } from "../constants.mjs";
-import { cachedFirstDie, faceFromUniform, legacyIndex, secondDieChances, secondDieFromUniform } from "../engine/index.mjs";
+import { cachedFirstDie, faceFromUniform, secondDieChances, secondDieFromUniform } from "../engine/index.mjs";
 import { getHiddenDieConstants, getFirstDie } from "../settings.mjs";
 import { applyBoons, countDeferredBoons, usesBoons } from "./boons.mjs";
 
@@ -32,13 +31,6 @@ export function dieInfo(die) {
 
 /** Parâmetros que moldam o dado, ou null. */
 export const dieParams = (die) => dieInfo(die)?.params ?? null;
-
-/** Nível do primeiro dado nos parâmetros gravados (índice; ou maestria de versões anteriores). */
-export function paramsIndex(params) {
-  const indice = Number(params?.indice);
-  if (Number.isFinite(indice)) return indice;
-  return legacyIndex(params?.mst);
-}
 
 function rollHiddenDie(roll) {
   const info = roll.options?.[MODULE_ID];
@@ -86,7 +78,7 @@ export function registerDicePatches() {
   libWrapper.register(MODULE_ID, "CONFIG.Dice.D20Die.prototype.mapRandomFace", function (wrapped, randomUniform) {
     const info = this.faces === 20 ? dieInfo(this) : null;
     if (!info || info.first === false) return wrapped(randomUniform);
-    const { cdf } = cachedFirstDie(paramsIndex(info.params), getFirstDie());
+    const { cdf } = cachedFirstDie(info.params.indice, getFirstDie());
     return faceFromUniform(cdf, randomUniform);
   }, "MIXED");
 

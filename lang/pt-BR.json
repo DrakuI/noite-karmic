@@ -5,21 +5,21 @@
         "Name": "Usar o Noite Karmic",
         "Hint": "Atributo e proficiência saem da fórmula: o nível, com a proficiência da rolagem, molda o primeiro dado, e o atributo, o dado escondido (yang e yin). Os outros bônus continuam somando como no dnd5e."
       },
+      "BoonDice": {
+        "Name": "Vantagem e desvantagem em d6",
+        "Hint": "Ligado: cada vantagem e cada desvantagem de uma rolagem de d20 é um d6 e só o maior conta, como em Shadow of the Demon Lord. Desligado: o segundo d20 do D&D. Recarrega o mundo."
+      },
       "Ladder": {
-        "Name": "Mostrar a escada da Sorte",
+        "Name": "Mostrar sim ou não no selo",
         "Hint": "Com alvo conhecido (CD, ou CA de um único alvo), o selo mostra Sim e · Sim, mas · Não, mas · Não e. Segue a visibilidade de CD do dnd5e."
       },
       "BoonLimit": {
         "Name": "Máximo de vantagens e desvantagens",
         "Hint": "Quantas vantagens, e quantas desvantagens, uma rolagem pode ter, cada lado contado antes de se anularem. Shadow of the Demon Lord não tem teto: só o maior d6 conta, então dados a mais quase não mudam nada (média do maior com 1, 3 e 6 dados: 3,5 · 4,96 · 5,56). Vale para o seletor, as condições e o simulador."
       },
-      "BoonsEverywhere": {
-        "Name": "Vantagem e desvantagem em d6 em toda rolagem d20",
-        "Hint": "Ligado, toda vantagem e toda desvantagem de um teste de d20 vira d6 (as regras de Shadow of the Demon Lord), também nas rolagens sem o primeiro dado do Noite: tipos no d20 do D&D (iniciativa e concentração, por padrão), só o dado escondido, ataques com bônus fixo e o teste contra a morte. Desligado, essas rolagens voltam a rolar o segundo d20 do dnd5e."
-      },
       "BoonStatuses": {
         "Name": "Condições Vantagem e Desvantagem",
-        "Hint": "Põe no HUD do token as condições Vantagem e Desvantagem. Cada uma vale o número do contador (Status Icon Counters; sem contador, 1) em toda rolagem com vantagens em d6. Uma condição de id vantagem ou desvantagem criada em outro módulo, como o Custom D&D 5e, conta do mesmo jeito. Recarrega o mundo."
+        "Hint": "Põe no HUD do token as condições Vantagem e Desvantagem. Cada uma vale o número do contador (Status Icon Counters; sem contador, 1). Só com a vantagem em d6. Recarrega o mundo."
       },
       "Tooltip": {
         "Name": "Detalhes no tooltip da rolagem",
@@ -62,7 +62,7 @@
     },
     "Rolls": {
       "Title": "Noite Karmic: rolagens",
-      "Intro": "Escolha, para cada tipo de rolagem, quais dados do Noite valem. Os dois dados: a proficiência molda o primeiro dado (@mod e @prof saem da fórmula) e o atributo decide o dado escondido. Só o primeiro dado: sem yin e yang. Só o dado escondido: d20 e bônus do D&D, com yin e yang por cima. O teste contra a morte nunca usa os dados do Noite. A vantagem e a desvantagem em d6 não dependem desta escolha: seguem a configuração \"Vantagem e desvantagem em d6 em toda rolagem d20\".",
+      "Intro": "Escolha, para cada tipo de rolagem, quais dados do Noite valem. Os dois dados: a proficiência molda o primeiro dado (@mod e @prof saem da fórmula) e o atributo decide o dado escondido. Só o primeiro dado: sem yin e yang. Só o dado escondido: d20 e bônus do D&D, com yin e yang por cima. O teste contra a morte nunca usa os dados do Noite. A vantagem e a desvantagem em d6 são uma opção à parte.",
       "Die": "Dados por tipo de rolagem",
       "Actors": "Atores",
       "Mode": {
@@ -157,14 +157,6 @@
       "-2": "Efeito Menor contra",
       "-3": "Efeito Maior contra"
     },
-    "LevelHint": {
-      "3": "20 no primeiro dado e yang no escondido: vantagem decisiva, confirmada pelo mestre.",
-      "2": "20 no primeiro dado: efeitos de um crítico com menos restrições (Aflição 1, Atordoamento, Incapacitação, Cegueira…) até o fim do encontro.",
-      "1": "Yang no dado escondido: troque o efeito por uma condição simples. Na falha, uma pequena compensação.",
-      "-1": "Yin no dado escondido. No sucesso, um pequeno preço.",
-      "-2": "1 no primeiro dado: efeito menor contra você.",
-      "-3": "1 no primeiro dado e yin no escondido: efeito maior contra você."
-    },
     "Ladder": {
       "yes": "Sim",
       "no": "Não",
@@ -178,7 +170,6 @@
     },
     "Details": {
       "Attribute": "Atributo",
-      "ProfValue": "Prof {value}",
       "Boons": "Vantagens",
       "BoonValue": "{value} (maior de {count}d6)",
       "Modifiers": "Modificadores",
@@ -203,21 +194,13 @@
       "Saved": "Configurações do Noite Karmic salvas."
     },
     "Const": {
-      "VALOR_REF": {
-        "Label": "Valor de referência",
-        "Hint": "Valor de atributo do D&D que corresponde a ATR_REF."
-      },
-      "ATR_REF": {
-        "Label": "atr de referência",
-        "Hint": "atr do valor de referência (10 → 1)."
-      },
-      "VALOR_POR_ATR": {
-        "Label": "Valor por ponto de atr",
-        "Hint": "Pontos de valor para subir 1 de atr: maior deixa as curvas mais largas, e yin e yang mudam mais devagar com o atributo (com 2: 12 → 2, 18 → 5)."
-      },
       "CENTRO": {
         "Label": "Centro",
-        "Hint": "atr em que yin e yang são iguais e o neutro é o maior (1 = valor 10)."
+        "Hint": "Valor de atributo em que yin e yang são iguais e o neutro é o maior."
+      },
+      "LARGURA": {
+        "Label": "Largura",
+        "Hint": "Maior faz yin e yang mudarem mais devagar com o atributo."
       },
       "NEUTRO_CENTRO": {
         "Label": "Neutro no centro (%)",
@@ -225,11 +208,11 @@
       },
       "NEUTRO_LONGE": {
         "Label": "Neutro longe do centro (%)",
-        "Hint": "Chance de neutro a 10 de atr do centro, valor 30 ou −10 (70: cerca de 1% de neutro a menos por ponto de atributo perto do 10). Igual ou acima do neutro no centro, o neutro não cai."
+        "Hint": "Chance de neutro longe do centro: valor 30 ou −10 com os padrões. Igual ou acima do neutro no centro, o neutro não cai."
       },
       "QUEDA": {
         "Label": "Queda do lado contrário",
-        "Hint": "Ritmo em que o yin cai acima do centro, e o yang abaixo, por ponto de atr (0,2: cerca de 18% a menos por ponto de atr, 9,5% por ponto de atributo)."
+        "Hint": "Ritmo em que o yin cai acima do centro, e o yang abaixo (0,2: cerca de 9,5% a menos por ponto de atributo)."
       },
       "NIVEL_EXTRA": {
         "Label": "Somado ao nível",
@@ -277,7 +260,7 @@
       },
       "CRITICO_FINAL": {
         "Label": "Chance de 20 depois (%)",
-        "Hint": "Chance de 20 do nível de CRITICO_ATE_NIVEL em diante."
+        "Hint": "Chance de 20 a partir do nível do campo abaixo."
       },
       "CRITICO_ATE_NIVEL": {
         "Label": "Nível do 20 final",
@@ -309,7 +292,7 @@
       },
       "VALOR_EXTRA": {
         "Label": "Somado ao valor do atributo",
-        "Hint": "Entra no valor do atributo antes da conversão: com 2, um 14 rola como um 16."
+        "Hint": "Com 2, um 14 rola como um 16."
       }
     },
     "Simulator": {
@@ -319,10 +302,11 @@
       "Banes": "Desvantagens",
       "BoonsHint": "Uma por fonte diferente, até o máximo configurado. Vantagens e desvantagens se anulam uma a uma; a diferença rola em d6 e vale o maior.",
       "ToChat": "Enviar ao chat",
-      "Head": "atr {atr} · nível no dado {linha}",
       "BoonNone": "sem vantagem",
       "BoonUp": "vantagem: maior de {count}d6, média +{mean}",
+      "BoonUpD20": "vantagem: maior de 2d20",
       "BoonDown": "desvantagem: maior de {count}d6, média −{mean}",
+      "BoonDownD20": "desvantagem: menor de 2d20",
       "FirstTitle": "Primeiro dado (nível)",
       "HiddenTitle": "Dado escondido (só o atributo)",
       "DcTitle": "Chance de alcançar a CD com a vantagem, sem outros bônus",
@@ -376,13 +360,12 @@
     },
     "HiddenDie": {
       "Title": "Noite Karmic: dado escondido",
-      "Head": "atr {atr}",
       "ByScore": "Chances por valor de atributo",
       "Bar": "Valor {valor}: yang {yang} · neutro {neutro} · yin {yin}",
       "Groups": {
         "atributo": {
           "Legend": "Atributo",
-          "Hint": "atr = ATR_REF + (valor + VALOR_EXTRA − VALOR_REF) / VALOR_POR_ATR (padrão: 10 → 1, 12 → 2, 18 → 5)."
+          "Hint": "Que valor de atributo entra no dado e onde fica o centro dele."
         },
         "chances": {
           "Legend": "Yin e yang",

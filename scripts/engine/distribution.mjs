@@ -39,6 +39,26 @@ export function boonMean(count, faces = BOON_FACES) {
 }
 
 /**
+ * Distribuição do d20 que fica entre dois: o maior, com vantagem, ou o menor, com desvantagem (a regra do dnd5e,
+ * com os dados de vantagem desligados).
+ * @param {ArrayLike<number>} pmf    Distribuição de um dado em 1..20.
+ * @param {number} direction         Positivo, vantagem; negativo, desvantagem; 0, a própria distribuição.
+ * @returns {ArrayLike<number>}
+ */
+export function keptDistribution(pmf, direction) {
+  const sign = Math.sign(Number(direction) || 0);
+  if (!sign) return pmf;
+  const out = new Float64Array(21);
+  let below = 0;
+  for (let f = 1; f <= 20; f++) {
+    const upTo = below + pmf[f];
+    out[f] = sign > 0 ? upTo ** 2 - below ** 2 : (1 - below) ** 2 - (1 - upTo) ** 2;
+    below = upTo;
+  }
+  return out;
+}
+
+/**
  * Média, desvio, mediana e moda de uma distribuição em 1..20.
  * @param {ArrayLike<number>} pmf
  */

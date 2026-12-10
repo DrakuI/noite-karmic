@@ -110,7 +110,7 @@ All of this comes from NOITE, my TRPG system. It offers this and so many more ne
 const api = game.modules.get("noite-karmic").api;
 
 api.simulador({ score: 16, nivel: 5, tipo: "proficiente", adv: 2, dis: 0 });
-api.distribution({ atr: 4, nivel: 5, tipo: "especialista" });
+api.distribution({ score: 16, nivel: 5, tipo: "especialista" });
 api.resultOf(roll);
 api.constants();
 api.rolagens();

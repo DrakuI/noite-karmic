@@ -3,19 +3,17 @@
  */
 
 import { MAX_INDEX, firstDieDistribution, faceFromUniform, meanBounds, rowAt } from "./first-die.mjs";
-import {
-  PROFICIENCY_KINDS, diceLevel, legacyIndex, levelIndex, proficiencyBonus, proficiencyKind
-} from "./level.mjs";
+import { PROFICIENCY_KINDS, diceLevel, levelIndex, proficiencyBonus, proficiencyKind } from "./level.mjs";
 import { secondDieChances, secondDieFromUniform } from "./second-die.mjs";
 import { outcomeLevel, ladderKey, levelDistribution } from "./outcome.mjs";
-import { BOON_FACES, netBoons, boonDistribution, boonMean, summarize, chanceAtLeast } from "./distribution.mjs";
+import { BOON_FACES, netBoons, boonDistribution, boonMean, keptDistribution, summarize, chanceAtLeast } from "./distribution.mjs";
 
 export {
   firstDieDistribution, faceFromUniform, meanBounds, rowAt,
-  PROFICIENCY_KINDS, MAX_INDEX, diceLevel, legacyIndex, levelIndex, proficiencyBonus, proficiencyKind,
+  PROFICIENCY_KINDS, MAX_INDEX, diceLevel, levelIndex, proficiencyBonus, proficiencyKind,
   secondDieChances, secondDieFromUniform,
   outcomeLevel, ladderKey, levelDistribution,
-  BOON_FACES, netBoons, boonDistribution, boonMean, summarize, chanceAtLeast
+  BOON_FACES, netBoons, boonDistribution, boonMean, keptDistribution, summarize, chanceAtLeast
 };
 
 const CACHE_LIMIT = 128;
@@ -39,9 +37,4 @@ export function cachedFirstDie(indice, P) {
   cache.set(key, entry);
   if (cache.size > CACHE_LIMIT) cache.delete(cache.keys().next().value);
   return entry;
-}
-
-/** Converte o valor de atributo do D&D para a escala do sistema (com o VALOR_EXTRA somado ao valor). */
-export function scoreToAtr(score, mapping) {
-  return mapping.ATR_REF + (Number(score) + (Number(mapping.VALOR_EXTRA) || 0) - mapping.VALOR_REF) / mapping.VALOR_POR_ATR;
 }

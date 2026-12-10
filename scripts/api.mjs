@@ -3,11 +3,10 @@
  */
 
 import * as engine from "./engine/index.mjs";
-import { getFirstDie, getHiddenDieConstants, getMapping } from "./settings.mjs";
+import { getFirstDie, getHiddenDieConstants } from "./settings.mjs";
 import { classifyRoll, prepareRollConfig, usesBoonDice } from "./dnd5e/roll-config.mjs";
 import { actorAllowed, actorFromSubject } from "./dnd5e/actor-data.mjs";
 import { readRollResult, rollLadder } from "./dnd5e/result.mjs";
-import { attackBoons, waiveBoons } from "./dnd5e/boons.mjs";
 import { playEffectSound } from "./effects/audio.mjs";
 import { effectSetup } from "./effects/config.mjs";
 import { runEffectMacro } from "./effects/macros.mjs";
@@ -22,28 +21,25 @@ export function buildApi() {
     /** Funções puras dos dois dados. */
     engine,
 
-    /** Variáveis em uso: primeiro dado, dado escondido e conversão do atributo. */
-    constants: () => ({ firstDie: getFirstDie(), hiddenDie: getHiddenDieConstants(), mapping: getMapping() }),
+    /** Variáveis em uso: primeiro dado e dado escondido. */
+    constants: () => ({ firstDie: getFirstDie(), hiddenDie: getHiddenDieConstants() }),
 
     /**
-     * Distribuição do primeiro dado e chances do dado escondido (atributo). O primeiro dado vem do nível que
-     * entra nele (`indice`), ou do nível de quem rola e do tipo de proficiência (nenhuma, metade, proficiente,
-     * especialista), com as variáveis em uso; `mst` (maestria das versões anteriores) vira o primeiro nível da
-     * faixa daquela proficiência.
-     * @param {{ atr?: number, indice?: number, nivel?: number, tipo?: string, mst?: number }} params
+     * Distribuição do primeiro dado e chances do dado escondido. O primeiro dado vem do nível que entra nele
+     * (`indice`), ou do nível de quem rola e do tipo de proficiência (nenhuma, metade, proficiente, especialista),
+     * com as variáveis em uso; o dado escondido, do valor do atributo.
+     * @param {{ score?: number, indice?: number, nivel?: number, tipo?: string }} params
      */
-    distribution({ atr = 0, indice, nivel, tipo = "proficiente", mst } = {}) {
+    distribution({ score = 10, indice, nivel = 1, tipo = "proficiente" } = {}) {
       const P = getFirstDie();
       const given = (x) => x !== null && x !== undefined && x !== "" && Number.isFinite(Number(x));
       const linha = given(indice)
         ? Number(indice)
-        : given(nivel)
-          ? engine.levelIndex({ level: Number(nivel), pb: engine.proficiencyBonus(Number(nivel)), kind: tipo, rules: P })
-          : engine.legacyIndex(mst);
+        : engine.levelIndex({ level: Number(nivel), pb: engine.proficiencyBonus(Number(nivel)), kind: tipo, rules: P });
       return {
         indice: linha,
         first: engine.firstDieDistribution(linha, P),
-        hidden: engine.secondDieChances({ atr }, getHiddenDieConstants())
+        hidden: engine.secondDieChances({ score }, getHiddenDieConstants())
       };
     },
 
@@ -69,29 +65,6 @@ export function buildApi() {
     },
 
     /**
-     * Vantagens e desvantagens de um ataque do midi-qol contadas como na rolagem, para macros que rodam antes
-     * dela (passe preAttackRollConfig): uma por fonte do rastreador do midi-qol, mais os contadores das
-     * condições Vantagem e Desvantagem de quem ataca. Sem renúncias, tecla e fontes que só o AC5e acrescenta.
-     * @param {object} workflow  Workflow do midi-qol.
-     * @returns {{ vantagens: number, desvantagens: number, fontes: { vantagens: string[], desvantagens: string[] } }}
-     */
-    vantagensDoAtaque(workflow) {
-      return attackBoons(workflow);
-    },
-
-    /**
-     * Quem ataca abre mão de vantagens neste ataque do midi-qol (Ataque Brutal): as rolagens de ataque do
-     * workflow contam `quantidade` vantagens a menos e listam "motivo −N" nas fontes. O mesmo motivo de novo
-     * troca a quantidade; 0 apaga. Devolve o total renunciado no workflow.
-     * @param {object} workflow
-     * @param {number} quantidade
-     * @param {string} motivo
-     */
-    renunciarVantagens(workflow, quantidade, motivo) {
-      return waiveBoons(workflow, quantidade, motivo);
-    },
-
-    /**
      * Abre o simulador; `state` aceita score (valor do atributo), nivel (1 a 20), tipo (nenhuma, metade,
      * proficiente, especialista), adv (vantagens) e dis (desvantagens).
      */
@@ -109,11 +82,6 @@ export function buildApi() {
       return new HiddenDieApp().render({ force: true });
     },
 
-    /** Mesmo que `primeiroDado()`. */
-    configurar() {
-      return new FirstDieApp().render({ force: true });
-    },
-
     /** Abre o menu de rolagens (GM): modo de dado por tipo de rolagem e escopo de atores. */
     rolagens() {
       return new RollTypesApp().render({ force: true });
@@ -122,11 +90,6 @@ export function buildApi() {
     /** Abre o menu dos efeitos dos resultados: do módulo, ou de um ator. */
     efeitos(actor = null) {
       return actor ? EffectsApp.openFor(actor) : new EffectsApp().render({ force: true });
-    },
-
-    /** Mesmo que `efeitos()`, pelo nome antigo. */
-    sons() {
-      return new EffectsApp().render({ force: true });
     },
 
     /** Toca neste cliente o som de um efeito (3, 2, −2 ou −3), o do ator se ele tiver um. */
