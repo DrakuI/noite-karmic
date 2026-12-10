@@ -5,32 +5,69 @@
 
 # Noite Karmic
 
-Two dice in place of the D&D 5e d20: one shaped by your level, one hidden and moved by your ability score.
-
-## Features
-
-1. The first die follows the level. Ability modifier and proficiency leave d20 tests, and the d20 comes out of the die of the level the roll reaches: proficient uses the level (CR for NPCs), expertise the level plus the proficiency bonus, half proficiency half the level, and no proficiency has its own die. Other bonuses still add, and damage doesn't change.
-2. A hidden die, rolled with the first one and moved only by the ability score: yang, neutral or yin. At 10, neutral is 90% and yin and yang 5% each; each point away from 10 gives room to yang above it and to yin below it.
-3. Results on the chat card: Major Effect, Minor Effect, Yang, Yin, Minor Effect against and Major Effect against. With a known DC or AC, the badge shows the Luck ladder: Yes and · Yes, but · No, but · No and.
-4. Advantage and disadvantage as in Shadow of the Demon Lord, on every d20 roll: each one is a d6, they cancel one for one before rolling, and only the highest d6 counts. Each different source counts once: the Advantage and Disadvantage conditions (with Status Icon Counters), midi-qol and Automated Conditions 5e sources, and a selector in the roll dialog.
-5. Each roll type picks its dice: both, the first die only, the hidden die only, or the D&D d20. Initiative and concentration start on the D&D d20.
-6. Every variable of both dice in the settings, with a live chart: mean at level 1 and 20, curve width, chances of 20 and 1, the die without proficiency and the hidden die's curves.
-7. A sound and a macro for each effect, timed to the Dice So Nice animation, for the whole table or per actor.
-8. A chance simulator for GM and players.
-
-## Results
-
-| First die | Hidden die | Result |
-|---|---|---|
-| 20 | yang | Major Effect |
-| 20 | neutral or yin | Minor Effect |
-| 2–19 | yang | Yang |
-| 2–19 | neutral | — |
-| 2–19 | yin | Yin |
-| 1 | neutral or yang | Minor Effect against |
-| 1 | yin | Major Effect against |
-
-20 and 1 follow dnd5e's critical thresholds, and a 20 on the first die is still a critical hit.
+This module introduces a new way to handle dice rolls and determine their outcomes, giving each result greater weight and narrative significance. Currently, it is designed exclusively for D&D 5th Edition on FoundryVTT v14. I plan to make it system-agnostic amap.
+It brings greater nuance and meaning to dice rolls, enhances immersion in the results, and gives the DM more tools to shape the narrative around the outcome of each action. It reduces the ambiguity surrounding what a player can reasonably achieve, establishing clearer boundaries that allow them to better understand and take ownership of their own outcomes.
+How Does It Work?
+The entire process is handled computationally. To make the system easier to understand, I'll use a more tangible analogy to explain its mechanics: two d20 dice, an ability dice and a prof dice.
+1. Outcome Spectrum
+These are the usual results when you roll a die: Yes; Yes, and; No; No, and. I suggest adding No, but and Yes, but, along with additional and+ results.
+Rather than treating every roll as a simple success or failure, this system introduces a broader spectrum of possible outcomes:
+Outcome
+Meaning
+No, and...
+You fail and suffer an additional consequence.
+No
+You fail.
+No, but...
+You fail, but gain a minor compensation.
+Maybe
+Before the Roll.
+Yes, but...
+You succeed, but at a minor cost.
+Yes
+You succeed.
+Yes, and...
+You succeed and gain an additional benefit.
+Rolling
+Following the two-d20 analogy, one die represents your proficiency, and the other represents your ability:
+If the ability die rolls a 20, you receive a Yang result. If it rolls a 1, you receive a Yin result. Any other result has no additional effect.
+No, but: If you fail a check with a Yang result, you still fail to accomplish your intended action, but receive a minor compensation.
+If you succeed with a Yin result, you accomplish your intended action, but pay a minor price.
+When your prof die rolls a natural 20, any ability die result other than Yang is treated as neutral. The same principle applies to a natural 1, where any ability die result other than Yin is neutral.
+A natural 20 or 1 on the prof die grants a Minor Effect. If the ability die also rolls the corresponding critical result, 20 (Yin) or 1 (Yang), the result becomes a Major Effect.
+In other words, the ability die introduces additional narrative consequences, while matching critical results unlock more powerful effects for your narrative and justice.
+Critical Effects (Yang or Yin)
+When you obtain a critical result (Yang or Yin), you may exchange its additional effect for a simple condition.
+Available conditions include:
+Disarm, Grapple, Push, Pull, Knock Prone, apply Bleeding, Deafness, Reduce Movement, Reduce Defense.
+The condition doesn't last long, but it can be ended earlier if the target spends an action to do so.
+The same effects can also be achieved through an action that deals no damage. Simply succeed on the appropriate check to apply the desired condition.
+Minor Effects (Natural 20 or Natural 1)
+A Minor Effect grants access to the same effects available through a critical result, but with fewer restrictions.
+You may instead apply more significant conditions, such as:
+Exhaustion, Stunned, Incapacitated, Blinded, and others.
+These conditions last until the end of the encounter or until they are treated.
+Major Effects (Natural 20 + Yin / Natural 1 + Yang)
+You have achieved a decisive advantage, shifting the scene in your favor.
+At this point, your action can have a much greater impact on the narrative. Use this opportunity freely to enhance the scene, introduce dramatic developments, or turn the situation around.
+The possibilities are almost unrestricted, and you naturally retain access to all the effects available through previous critical tiers.
+Major Effects are ultimately subject to the DM's approval, as their impact depends heavily on the current scene and narrative context.
+A decisive advantage can completely settle an easy confrontation, while in a more challenging encounter, it may simply tip the scales in your favor.
+The outcome should always reflect the circumstances of the scene. A Major Effect is not a license to bypass the DM's judgment, but an opportunity to create a meaningful and decisive narrative moment.
+1. A More Reliable Baseline (Prof Die)
+Your die is weighted. As your character gains levels, the average value of that weighting increases as well.
+The resulting probability distribution follows a bell-shaped curve, an approach also found in several other dice systems.
+This means character progression is reflected more consistently in the probability of success, rather than being overshadowed by the inherent randomness of a flat d20. In fact, every level improves you rather than making you wait for the next proficiency bonus increase.
+Also, the two d20s are just a way to explain it. Since it's all calculated in scripts, each result has its own odds, and you can customize them in the module settings too.
+2. Making Modifiers Matter
+Because the system doesn't rely on easily accumulated flat modifiers, individual modifiers become more meaningful.
+Defensive values and difficulty thresholds gain greater weight in determining outcomes, rather than being overwhelmed by random fluctuations, and won't be affected by modifier inflation.
+Why Change the Traditional d20 System?
+A standard d20 is entirely random, which creates a somewhat game-like feeling at the table, nothing wrong with it, i just suggesting a different perspective. There are a few notable consequences to the normal aproach nothing is perfect, but I'm going to give you two:
+The 5% problem: There is always a 5% chance of rolling a natural 1, regardless of whether your character is the greatest expert in that particular skill. Likewise, there is always a 5% chance of rolling a natural 20.
+Outcome inflation: As characters level up, the same difficulty checks become progressively easier, sometimes without the DM consciously adjusting for that progression. This can gradually distort the intended difficulty of encounters and challenges.
+This module proposes a more grounded approach, embracing a broader spectrum of outcomes and a more nuanced perspective on success and failure.
+All of this comes from NOITE, my TRPG system. It offers this and so many more new perspectives that can change the way you play. You can find more information about it or my modules on my Patreon or Discord. It's free :).
 
 ## API
 
