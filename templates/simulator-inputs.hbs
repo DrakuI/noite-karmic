@@ -1,0 +1,25 @@
+<div class="noite-karmic-sim-inputs">
+  <label>
+    <span>{{localize "NOITE_KARMIC.Simulator.Score"}}</span>
+    <input type="number" name="score" value="{{state.score}}" step="1">
+  </label>
+  <label>
+    <span>{{localize "NOITE_KARMIC.Simulator.Level"}}</span>
+    <input type="number" name="nivel" value="{{state.nivel}}" min="1" max="20" step="1">
+  </label>
+  <label>
+    <span>{{localize "NOITE_KARMIC.Simulator.Kind"}}</span>
+    <select name="tipo">{{selectOptions kinds selected=state.tipo localize=true}}</select>
+  </label>
+  <label{{#if boonsHint}} data-tooltip="{{boonsHint}}"{{/if}}>
+    <span>{{localize "NOITE_KARMIC.Simulator.Boons"}}</span>
+    <input type="number" name="adv" value="{{state.adv}}" min="0" max="{{maxBoons}}" step="1">
+  </label>
+  <label{{#if boonsHint}} data-tooltip="{{boonsHint}}"{{/if}}>
+    <span>{{localize "NOITE_KARMIC.Simulator.Banes"}}</span>
+    <input type="number" name="dis" value="{{state.dis}}" min="0" max="{{maxBoons}}" step="1">
+  </label>
+  <button type="button" data-action="toChat">
+    <i class="fa-solid fa-comment" inert></i> {{localize "NOITE_KARMIC.Simulator.ToChat"}}
+  </button>
+</div>

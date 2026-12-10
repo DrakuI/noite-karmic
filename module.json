@@ -1,0 +1,71 @@
+{
+  "id": "noite-karmic",
+  "title": "Noite Karmic",
+  "description": "Swaps the D&D 5e d20 for two dice: the level, with the roll's proficiency, shapes the first die in place of ability and proficiency bonuses, and a hidden die, moved by the ability score, brings yin, yang and the minor and major effects. Advantage and disadvantage on every d20 roll become d6 that cancel out, as in Shadow of the Demon Lord, and each effect can play a sound and run a macro.",
+  "version": "2.0.0",
+  "authors": [
+    {
+      "name": "Drakul",
+      "url": "https://github.com/DrakuI"
+    }
+  ],
+  "url": "https://github.com/DrakuI/noite-karmic",
+  "manifest": "https://github.com/DrakuI/noite-karmic/releases/latest/download/module.json",
+  "download": "https://github.com/DrakuI/noite-karmic/releases/download/v2.0.0/module.zip",
+  "bugs": "https://github.com/DrakuI/noite-karmic/issues",
+  "readme": "https://github.com/DrakuI/noite-karmic/blob/main/README.md",
+  "license": "LICENSE",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.369"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "6.0.0",
+          "verified": "6.1.2"
+        }
+      }
+    ],
+    "requires": [
+      {
+        "id": "lib-wrapper",
+        "type": "module"
+      }
+    ],
+    "recommends": [
+      {
+        "id": "dice-so-nice",
+        "type": "module",
+        "reason": "Shows the shaped first die in 3D and times the sound and macro of each effect to it."
+      },
+      {
+        "id": "statuscounter",
+        "type": "module",
+        "reason": "A counter on the Advantage and Disadvantage conditions: the counter is how many advantages or disadvantages the condition gives."
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "styles": [
+    "styles/noite-karmic.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    },
+    {
+      "lang": "pt-BR",
+      "name": "Português (Brasil)",
+      "path": "lang/pt-BR.json"
+    }
+  ],
+  "socket": true
+}

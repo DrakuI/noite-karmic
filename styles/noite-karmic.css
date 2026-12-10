@@ -1,0 +1,305 @@
+/* ── Noite Karmic ──────────────────────────────────────────────────────────── */
+
+:root {
+  --noite-karmic-yang: #b8860b;
+  --noite-karmic-yin: #8e44ad;
+  --noite-karmic-effect: #337ea9;
+  --noite-karmic-good: #2e8b57;
+  --noite-karmic-bad: #c0392b;
+  --noite-karmic-mid: #4da6ff;
+  --noite-karmic-neutral: #9e9e9e;
+  --noite-karmic-fair: #d4a72c;
+}
+.theme-dark {
+  --noite-karmic-yang: #ffd700;
+  --noite-karmic-yin: #b07cc6;
+  --noite-karmic-effect: #529cca;
+  --noite-karmic-good: #5ad67d;
+  --noite-karmic-bad: #e07a5a;
+  --noite-karmic-fair: #e8c35a;
+}
+
+/* Total da rolagem (h4.dice-total ou button.dice-roll do cartão compacto): contorno pela cor do resultado,
+   sem tirar as cores de crítico do dnd5e. */
+.chat-message .noite-karmic-total { border-radius: 4px; }
+.chat-message .noite-karmic-total.noite-karmic-yang {
+  box-shadow: inset 0 0 0 2px var(--noite-karmic-yang), 0 0 8px color-mix(in srgb, var(--noite-karmic-yang) 45%, transparent);
+}
+.chat-message .noite-karmic-total.noite-karmic-yin {
+  box-shadow: inset 0 0 0 2px var(--noite-karmic-yin), 0 0 8px color-mix(in srgb, var(--noite-karmic-yin) 45%, transparent);
+}
+.chat-message .noite-karmic-total.noite-karmic-effect {
+  box-shadow: inset 0 0 0 2px var(--noite-karmic-effect), 0 0 8px color-mix(in srgb, var(--noite-karmic-effect) 45%, transparent);
+}
+
+/* Selo: no cartão compacto fica na mesma linha do botão da rolagem; no clássico, abaixo do total. */
+.chat-message .icon-row > .noite-karmic-badge {
+  margin: 0 0 0 0.35rem;
+  flex: 0 1 auto;
+}
+.noite-karmic-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0.25rem 0 0;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: var(--font-size-12, 12px);
+  line-height: 1.4;
+  border: 1px solid currentColor;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  white-space: nowrap;
+}
+.noite-karmic-badge.noite-karmic-yang { color: var(--noite-karmic-yang); }
+.noite-karmic-badge.noite-karmic-yin { color: var(--noite-karmic-yin); }
+.noite-karmic-badge.noite-karmic-effect { color: var(--noite-karmic-effect); font-weight: bold; }
+.noite-karmic-badge .noite-karmic-ladder {
+  padding-left: 0.4rem;
+  border-left: 1px solid currentColor;
+  font-weight: bold;
+}
+.noite-karmic-tone-effect { color: var(--noite-karmic-effect); }
+.noite-karmic-tone-good { color: var(--noite-karmic-good); }
+.noite-karmic-tone-bad { color: var(--noite-karmic-bad); }
+
+/* Detalhes no tooltip da rolagem. */
+.noite-karmic-details {
+  margin: 0 0 0.4rem;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid color-mix(in srgb, var(--noite-karmic-yin) 50%, transparent);
+  border-radius: 4px;
+  font-size: var(--font-size-11, 11px);
+}
+/* Rótulo e valor na mesma linha; sem espaço, o valor desce inteiro para a linha de baixo, à direita. Nada se
+   parte no meio da palavra (o cartão do dnd5e quebra palavras em colunas estreitas). */
+.noite-karmic-details div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 0.5rem;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+.noite-karmic-details div span { opacity: 0.75; white-space: nowrap; }
+.noite-karmic-details div strong { margin-left: auto; text-align: right; }
+
+/* Linha das vantagens e desvantagens no cartão da rolagem. */
+.chat-message .noite-karmic-boonline {
+  margin: 0.2rem 0 0;
+  font-size: var(--font-size-11, 11px);
+  text-align: center;
+  opacity: 0.9;
+}
+.chat-message .noite-karmic-boonline.noite-karmic-boon-up { color: var(--noite-karmic-good); }
+.chat-message .noite-karmic-boonline.noite-karmic-boon-down { color: var(--noite-karmic-bad); }
+
+/* ── Seletor de vantagens na janela de rolagem ──────────────────────────────── */
+.noite-karmic-boons-active .dialog-buttons button[data-action="advantage"],
+.noite-karmic-boons-active .dialog-buttons button[data-action="disadvantage"] { display: none; }
+.noite-karmic-boons .noite-karmic-chips { display: flex; flex-wrap: wrap; gap: 3px; justify-content: flex-end; }
+.noite-karmic-boons .noite-karmic-chip { position: relative; flex: 0 0 auto; margin: 0; cursor: pointer; }
+.noite-karmic-boons .noite-karmic-chip input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.noite-karmic-boons .noite-karmic-chip span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.9em;
+  height: 1.9em;
+  padding: 0 0.3em;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.noite-karmic-boons [data-side="boons"] .noite-karmic-chip input:checked + span {
+  border-color: var(--noite-karmic-good);
+  background: color-mix(in srgb, var(--noite-karmic-good) 30%, transparent);
+  font-weight: bold;
+}
+.noite-karmic-boons [data-side="banes"] .noite-karmic-chip input:checked + span {
+  border-color: var(--noite-karmic-bad);
+  background: color-mix(in srgb, var(--noite-karmic-bad) 30%, transparent);
+  font-weight: bold;
+}
+.noite-karmic-boons .noite-karmic-chip input:focus-visible + span { outline: 2px solid var(--color-border-highlight, #ff6400); }
+.noite-karmic-boons .noite-karmic-boons-result { margin: 0.3rem 0 0; text-align: right; font-weight: bold; }
+.noite-karmic-boons .hint { margin: 0.2rem 0 0; }
+
+/* ── Menus ──────────────────────────────────────────────────────────────────── */
+/* A parte principal de cada janela rola dentro dela; o rodapé (Salvar) e os campos do simulador ficam à vista.
+   O .window-content do Foundry é uma coluna flex com overflow oculto: sem isso, o que passa da altura da janela
+   fica cortado, rodapé incluído. */
+.noite-karmic-app .window-content > :is(.noite-karmic-rolls-body, .noite-karmic-effects-body, .noite-karmic-sim-results) {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.noite-karmic-app .window-content > :is(.form-footer, .noite-karmic-sim-inputs) { flex: 0 0 auto; }
+
+/* Variáveis de um dado: as variáveis rolam à esquerda; a prévia fica à direita; o rodapé embaixo, nas duas. */
+.noite-karmic-app.noite-karmic-die-config .window-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0.5rem 0.75rem;
+}
+.noite-karmic-app.noite-karmic-die-config .window-content > .noite-karmic-die-fields { grid-column: 1; grid-row: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; }
+.noite-karmic-app.noite-karmic-die-config .window-content > .noite-karmic-die-preview { grid-column: 2; grid-row: 1; min-height: 0; overflow-y: auto; }
+.noite-karmic-app.noite-karmic-die-config .window-content > .form-footer { grid-column: 1 / -1; grid-row: 2; }
+.noite-karmic-die-fields fieldset { margin: 0 0 0.5rem; }
+.noite-karmic-die-fields fieldset > .hint { margin: 0 0 0.3rem; }
+.noite-karmic-die-preview { display: flex; flex-direction: column; gap: 0.35rem; }
+.noite-karmic-die-preview > * { flex: 0 0 auto; margin: 0; }
+.noite-karmic-die-preview h4 { margin: 0.4rem 0 0; font-size: var(--font-size-13, 13px); }
+.noite-karmic-preview-inputs { display: flex; gap: 0.5rem; }
+.noite-karmic-preview-inputs label { display: flex; flex-direction: column; flex: 1 1 0; gap: 0.15rem; font-size: var(--font-size-12, 12px); }
+.noite-karmic-preview-head { font-size: var(--font-size-12, 12px); opacity: 0.85; }
+.noite-karmic-preview-warn { color: var(--noite-karmic-bad); font-size: var(--font-size-12, 12px); }
+.noite-karmic-preview-warn:empty { display: none; }
+.noite-karmic-die-preview .noite-karmic-cells { margin: 0; }
+.noite-karmic-chart.noite-karmic-stack-chart { align-items: stretch; }
+.noite-karmic-stack { flex: 1; display: flex; flex-direction: column; opacity: 0.85; }
+.noite-karmic-stack.focus { opacity: 1; outline: 1px solid var(--color-text-primary, #fff); outline-offset: -1px; }
+.noite-karmic-stack > span { display: block; flex: 0 0 auto; }
+.noite-karmic-stack > .yang { background: var(--noite-karmic-yang); }
+.noite-karmic-stack > .neutral { background: color-mix(in srgb, var(--noite-karmic-neutral) 45%, transparent); }
+.noite-karmic-stack > .yin { background: var(--noite-karmic-yin); }
+
+.noite-karmic-app .noite-karmic-rolls-body > .hint,
+.noite-karmic-app .noite-karmic-effects-body > .hint { margin: 0 0 0.5rem; }
+.noite-karmic-rolls .form-group select { flex: 1 1 auto; }
+
+.noite-karmic-effects .form-fields { gap: 0.35rem; flex-wrap: nowrap; }
+.noite-karmic-effects .form-fields > file-picker,
+.noite-karmic-effects .form-fields > input[type="text"],
+.noite-karmic-effects .form-fields > range-picker { flex: 1 1 auto; min-width: 0; }
+.noite-karmic-effects .form-fields > file-picker > input { min-width: 0; }
+.noite-karmic-effects .form-fields > button.icon {
+  flex: 0 0 var(--input-height, 28px);
+  width: var(--input-height, 28px);
+  min-width: 0;
+  padding: 0;
+}
+.noite-karmic-effects fieldset.noite-karmic-effect > .hint { margin: 0 0 0.25rem; }
+.noite-karmic-effects .noite-karmic-note:empty { display: none; }
+.noite-karmic-effects .noite-karmic-macro.noite-karmic-drop {
+  outline: 2px dashed var(--color-border-highlight, #ff6400);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ── Simulador ──────────────────────────────────────────────────────────────── */
+.noite-karmic-simulator .window-content { gap: 0.5rem; }
+.noite-karmic-sim-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+.noite-karmic-sim-inputs label {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 120px;
+  gap: 0.15rem;
+  font-size: var(--font-size-12, 12px);
+}
+.noite-karmic-sim-inputs button { flex: 0 0 auto; }
+
+.noite-karmic-sim-results h4 { margin: 0.6rem 0 0.25rem; font-size: var(--font-size-13, 13px); }
+.noite-karmic-sim-head { font-size: var(--font-size-12, 12px); opacity: 0.85; margin: 0; }
+
+.noite-karmic-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: 140px;
+  padding: 4px 2px 0;
+  background: #141414;
+  border: 1px solid #333;
+  border-radius: 4px;
+}
+.noite-karmic-bar { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.noite-karmic-bar-fill { width: 74%; min-height: 1px; border-radius: 2px 2px 0 0; background: var(--noite-karmic-mid); }
+.noite-karmic-bar.high .noite-karmic-bar-fill { background: #ffd700; }
+.noite-karmic-bar.low .noite-karmic-bar-fill { background: #c0392b; }
+.noite-karmic-axis { display: flex; gap: 1px; padding: 2px 2px 0; }
+.noite-karmic-axis span { flex: 1; text-align: center; font-size: 9px; opacity: 0.7; }
+
+.noite-karmic-cells { display: flex; flex-wrap: wrap; gap: 5px; margin: 0.35rem 0 0; }
+.noite-karmic-cell {
+  flex: 1 1 0;
+  min-width: 76px;
+  padding: 4px 7px;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+}
+.noite-karmic-cell span { font-size: 0.7em; opacity: 0.75; text-transform: uppercase; letter-spacing: 0.03em; }
+.noite-karmic-cell.high strong, .noite-karmic-cell.yang strong { color: var(--noite-karmic-yang); }
+.noite-karmic-cell.low strong { color: var(--noite-karmic-bad); }
+.noite-karmic-cell.yin strong { color: var(--noite-karmic-yin); }
+.noite-karmic-cell.effect strong { color: var(--noite-karmic-effect); }
+.noite-karmic-cell.good strong { color: var(--noite-karmic-good); }
+.noite-karmic-cell.fair strong { color: var(--noite-karmic-fair); }
+.noite-karmic-cell.poor strong { color: var(--noite-karmic-bad); }
+
+.noite-karmic-sim-chat h3 { margin: 0 0 4px; }
+
+/* Título que o módulo dá à própria seção de Configurar Opções quando ela não tem um. */
+.noite-karmic-titulo {
+  display: flex;
+  align-items: center;
+}
+
+/* Atalhos para as páginas do autor, ao lado do título do módulo em Configurar Opções. Cores derivadas da cor do
+   texto, para acompanhar qualquer tema. */
+.noite-karmic-paginas {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: 0.6rem;
+  vertical-align: middle;
+}
+
+.noite-karmic-pagina {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 50%;
+  color: inherit;
+  font-size: 0.75rem;
+  line-height: 1;
+  text-decoration: none;
+  text-shadow: none;
+  opacity: 0.85;
+}
+
+.noite-karmic-pagina:hover {
+  color: #fff;
+  text-shadow: none;
+  opacity: 1;
+}
+
+.noite-karmic-pagina-patreon:hover {
+  border-color: #f96854;
+  background: #f96854;
+}
+
+.noite-karmic-pagina-discord:hover {
+  border-color: #5865f2;
+  background: #5865f2;
+}
